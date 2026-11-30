@@ -1,0 +1,13 @@
+[workspace]
+name = "vangrail"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
+
+# Ruby for the standard-library gem; rake and minitest ship with it, which
+# is all the suite and the gem build need.
+[dependencies]
+ruby = ">=3.2"
+
+[tasks]
+test = "rake test"
+build = "gem build vangrail.gemspec"

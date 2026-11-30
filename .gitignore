@@ -71,3 +71,4 @@ tmp/
 *.so
 *.bundle
 *.dylib
+.pixi/
