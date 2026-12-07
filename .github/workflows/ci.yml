@@ -67,9 +67,10 @@ jobs:
   coverage:
     name: coverage
     runs-on: ubuntu-latest
+    # PR validation never receives OIDC credentials; Codecov upload runs in a
+    # push-only job that consumes the coverage artifact without running PR code.
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -86,9 +87,32 @@ jobs:
           COVERAGE: '1'
         run: rake test
 
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage-upload:
+    name: coverage upload
+    needs: coverage
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: coverage
+          path: coverage
+
       - uses: codecov/codecov-action@f9fe539f5290016afa014f8ef31597d3a61c2dea # v7
         with:
           use_oidc: true
+          directory: coverage
           fail_ci_if_error: false
 
   package:
