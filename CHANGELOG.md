@@ -8,6 +8,26 @@ All notable changes to this project are recorded here, in the format of
 below `Unreleased` is written by hand until it is released.
 
 - - -
+## v0.4.0 - 2026-12-17
+
+### Added
+
+- Risk control and calibrated abstention: disjoint risk control, deployment threat mixtures, adjudicated scenario priors, reproducible training packages, and score-process failure containment.
+- Evaluation and benchmarking: pinned AgentDojo trace import, atomic campaign import, adaptive threat matrices, case-level statistical verification, external corpus verification, and reproducible profiled artifacts.
+- Rails and engine: fail-closed switch, shortcut-feature audit, second context layer, document-against-question relevance rail, and modern guard-model answer-format parsing.
+- Tooling and docs: Pixi environment, SHA-pinned GitHub Actions workflows with pin linter, Antics analytics, and `context7.json`.
+
+### Performance
+
+- Hash n-grams and linear features without transient strings or bags, and normalize linear inputs once.
+
+### Fixed
+
+- Make context judges reachable from builder configuration.
+- Fix `task_relation` goal matching, `known_answer` budget-truncation false positives, stale Bayes false-alarm rate scaling, judgement log accounting, `/v1/checks` 422 response handling, and benchmark keyword matrix construction.
+- Clear RuboCop lint offenses and drop unsupported Ruby 3.1 from CI.
+
+- - -
 ## v0.1.0 - 2026-08-15
 #### Features
 - (**ask**) guardrails on every turn, and an honest BYOK panel - (6b32345) - *HaoZeke*
