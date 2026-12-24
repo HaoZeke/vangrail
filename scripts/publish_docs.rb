@@ -43,8 +43,8 @@ Dir.glob('doc/**/*.html').each do |file|
     # Preserve deep links from YARD's hash router. Readers without scripts
     # go straight to the index and register one visit at the destination.
     fallback = '<noscript><meta http-equiv="refresh" content="0; url=index.html"></noscript>'
-    abort 'Missing redirect head' unless page.sub!('</head>', fallback + '</head><body>')
-    page.sub!(%r{<noscript>\s*<h1>.*?</noscript>}m, '<p><a href="index.html">Manual</a></p>')
+    abort 'Missing redirect head' unless page.sub!('</head>', "#{fallback}</head><body>")
+    page.sub!(/<noscript>\s*<h1>.*?<\/noscript>/m, '<p><a href="index.html">Manual</a></p>')
     page.sub!('</html>', '</body></html>')
     File.write(file, page, encoding: 'UTF-8')
     next
@@ -54,7 +54,7 @@ Dir.glob('doc/**/*.html').each do |file|
   path = badges.relative_path_from(Pathname(file).dirname)
   footer = controls.gsub('@badges@', path.to_s)
   abort "Duplicate reader controls in #{file}" if page.include?('antics.js')
-  abort "Missing head in #{file}" unless page.sub!(%r{</head>}i) { |tag| head + tag }
-  abort "Missing body in #{file}" unless page.sub!(%r{</body>}i) { |tag| footer + tag }
+  abort "Missing head in #{file}" unless page.sub!(/<\/head>/i) { |tag| head + tag }
+  abort "Missing body in #{file}" unless page.sub!(/<\/body>/i) { |tag| footer + tag }
   File.write(file, page, encoding: 'UTF-8')
 end
