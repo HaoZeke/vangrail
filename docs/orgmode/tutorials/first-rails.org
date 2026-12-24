@@ -55,12 +55,9 @@ cd vangrail
 ruby -Ilib -e 'require "vangrail"; puts Vangrail::VERSION'
 #+end_src
 
-#+begin_example
-0.3.0
-#+end_example
-
-If you saw a version number, you are ready. If you saw =cannot load such file=,
-see [[*When it does not work][When it does not work]] at the end.
+Compare the printed version with =VERSION= in =lib/vangrail/version.rb=.
+If Ruby prints =cannot load such file=, see
+[[*When it does not work][When it does not work]] at the end.
 
 ** Step 1: catch your first injection
 
