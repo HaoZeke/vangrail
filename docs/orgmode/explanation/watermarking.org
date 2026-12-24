@@ -220,8 +220,8 @@ authority, belongs to whoever owns the compliance file. What a library can do is
 make the mark exist and publish the format, so that the determination is not also
 an engineering project.
 
-The legislation is Regulation (EU) 2024/1689,
-[[http://data.europa.eu/eli/reg/2024/1689/oj][data.europa.eu/eli/reg/2024/1689/oj]].
+The Publications Office provides the full text of
+[[https://op.europa.eu/en/publication-detail/-/publication/dc8116a1-3fe6-11ef-865a-01aa75ed71a1/language-en][Regulation (EU) 2024/1689]].
 Article 50 carries the transparency obligations and Recitals 132 to 137 carry the
 reasoning behind them.
 
