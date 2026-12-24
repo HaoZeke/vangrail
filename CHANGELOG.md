@@ -7,6 +7,13 @@ All notable changes to this project are recorded here, in the format of
 `cog bump` writes the released sections from the commit history. Everything
 below `Unreleased` is written by hand until it is released.
 
+## Unreleased
+
+### Fixed
+
+- The API site includes the offline input tutorial and both images.
+  Links to the Org manual open the sources for the same revision.
+
 - - -
 ## v0.4.0 - 2026-12-17
 

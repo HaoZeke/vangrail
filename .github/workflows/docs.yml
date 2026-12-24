@@ -18,16 +18,14 @@ concurrency:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   yard:
     name: yard
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -39,8 +37,16 @@ jobs:
       - name: Install yard
         run: gem install --no-document yard
 
-      - name: Build
-        run: yard doc
+      - uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7
+        with:
+          version: '30.1'
+
+      - name: Build the API and check the offline tutorial
+        run: |
+          yard doc
+          emacs --batch -Q --load docs/export.el
+          ruby -Ilib doc/first-input.rb
+          ruby scripts/publish_docs.rb "$GITHUB_SHA"
 
       - name: Inject Antics analytics
         run: |
@@ -57,5 +63,16 @@ jobs:
         with:
           path: doc
 
+  deploy:
+    name: deploy
+    needs: yard
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

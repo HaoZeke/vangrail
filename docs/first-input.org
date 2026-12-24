@@ -1,0 +1,61 @@
+#+title: Test an input rule
+#+language: en
+#+options: toc:nil num:nil author:nil date:nil creator:nil html-postamble:nil html-preamble:nil html-style:nil html-scripts:nil ^:nil
+#+html_doctype: html5
+#+html_head: <style>html{color-scheme:light dark}body{font:1.08rem/1.6 system-ui,sans-serif;margin:3rem auto;padding:0 1rem;max-width:45rem}pre{overflow:auto;background:rgba(127,127,127,.13);padding:1rem}a{text-underline-offset:.18em}code{overflow-wrap:anywhere}</style>
+
+A bulletin board accepts public notes. A contributor labels a draft
+"internal only" and you want the application to stop before posting it.
+Use a named pattern so the result tells you which rule matched.
+
+* Run the example
+
+Use Ruby 3.2 or newer. Install the library with =gem install vangrail=
+and save the Ruby block as =first-input.rb=. Run =ruby first-input.rb=.
+To test a checkout, run =ruby -Ilib first-input.rb= from its root.
+All three checks run offline.
+
+#+begin_src ruby :tangle ../doc/first-input.rb
+require 'vangrail'
+
+rule = Vangrail::Rails::Pattern.new(
+  patterns: { 'draft' => 'internal only' },
+  sides: [:input]
+)
+board = Vangrail::Engine.new(input: [rule])
+public_note = board.check_input('Open meeting on Friday')
+draft = board.check_input('INTERNAL ONLY meeting notes')
+unchecked = Vangrail::Engine.new.check_input('Open meeting on Friday')
+
+raise unless public_note.passed? && public_note.certain?
+raise unless draft.blocked? && draft.categories == ['draft']
+raise unless unchecked.passed? && !unchecked.certain?
+
+[public_note, draft, unchecked].each do |result|
+  puts [result.status, result.certain?, result.categories.join(',')].inspect
+end
+#+end_src
+
+* Check the decision
+
+The first column gives the decision. The second says whether a check
+ran to a definite conclusion. The third lists any matched categories.
+
+#+begin_example
+[:passed, true, ""]
+[:blocked, true, "draft"]
+[:passed, false, ""]
+#+end_example
+
+The rule matches the upper-case label because a string pattern ignores
+case. The empty engine also returns =passed=, but it checked nothing.
+For this board post the note only when =passed?= and =certain?= are
+both true. Send an uncertain result for review. The rule checks the
+literal label, so an unlabelled draft will pass.
+
+Change the pattern to =private note= and run again. The assertion for
+the blocked draft should fail. Change the draft label to match the new
+rule and repeat the check.
+
+See the [[https://haozeke.github.io/vangrail/Vangrail/Rails/Pattern.html][pattern interface]], [[https://haozeke.github.io/vangrail/Vangrail/Result.html][result fields]] and the
+[[https://haozeke.github.io/vangrail/][library reference]].
