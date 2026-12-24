@@ -48,17 +48,6 @@ jobs:
           ruby -Ilib doc/first-input.rb
           ruby scripts/publish_docs.rb "$GITHUB_SHA"
 
-      - name: Inject Antics analytics
-        run: |
-          ruby -e '
-            tag = %(<script defer src="https://antics-api.turtletech.us/antics.js" data-token="8da63b72209c4dc1993304599f902cf3"></script>)
-            Dir.glob("doc/**/*.html").each do |f|
-              s = File.read(f)
-              next if s.include?("antics-api.turtletech.us/antics.js")
-              File.write(f, s.sub("</head>", "  #{tag}\n</head>"))
-            end
-          '
-
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: doc
