@@ -39,6 +39,16 @@ controls = File.read('docs/reader-controls.html', encoding: 'UTF-8')
 badges = Pathname('doc/docs/assets/badges')
 Dir.glob('doc/**/*.html').each do |file|
   page = File.read(file, encoding: 'UTF-8')
+  if file == 'doc/frames.html'
+    # Preserve deep links from YARD's hash router. Readers without scripts
+    # go straight to the index and register one visit at the destination.
+    fallback = '<noscript><meta http-equiv="refresh" content="0; url=index.html"></noscript>'
+    abort 'Missing redirect head' unless page.sub!('</head>', fallback + '</head><body>')
+    page.sub!(%r{<noscript>\s*<h1>.*?</noscript>}m, '<p><a href="index.html">Manual</a></p>')
+    page.sub!('</html>', '</body></html>')
+    File.write(file, page, encoding: 'UTF-8')
+    next
+  end
   next if page.match?(/<meta\b[^>]*http-equiv=["']?refresh\b/i)
 
   path = badges.relative_path_from(Pathname(file).dirname)
