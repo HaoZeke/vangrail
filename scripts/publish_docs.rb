@@ -24,9 +24,8 @@ Dir.glob('doc/*.html').each do |file|
     abort "Missing source file #{path}" unless File.file?(path) && !path.split('/').include?('..')
     %(href="#{root}/#{path}#{anchor}")
   end
-  if page.include?("#{root}/docs/orgmode/index.org")
-    page.sub!(/<div id=['"]filecontents['"]>/) { |tag| tag + tutorial }
-  end
+  manual_page = page.include?("#{root}/docs/orgmode/index.org")
+  page.sub!(/<div id=['"]filecontents['"]>/) { |tag| tag + tutorial } if manual_page
   File.write(file, page, encoding: 'UTF-8')
 end
 index = File.read('doc/index.html', encoding: 'UTF-8')
