@@ -18,13 +18,15 @@ tutorial = '<p><a href="first-input.html">Test an input rule</a> | ' \
            '<a href="first-input.rb" download>Download the Ruby example</a></p>'
 Dir.glob('doc/*.html').each do |file|
   page = File.read(file, encoding: 'UTF-8')
-  page.gsub!(%r{href="((?:docs/orgmode/[\w./-]+\.org|CONTRIBUTING\.md|CHANGELOG\.md|LICENSE))(#[^"]*)?"}) do
+  page.gsub!(/href="((?:docs\/orgmode\/[\w.\/-]+\.org|CONTRIBUTING\.md|CHANGELOG\.md|LICENSE))(#[^"]*)?"/) do
     path = Regexp.last_match(1)
     anchor = Regexp.last_match(2)
     abort "Missing source file #{path}" unless File.file?(path) && !path.split('/').include?('..')
     %(href="#{root}/#{path}#{anchor}")
   end
-  page.sub!(%r{<div id=['"]filecontents['"]>}) { |tag| tag + tutorial } if page.include?("#{root}/docs/orgmode/index.org")
+  if page.include?("#{root}/docs/orgmode/index.org")
+    page.sub!(/<div id=['"]filecontents['"]>/) { |tag| tag + tutorial }
+  end
   File.write(file, page, encoding: 'UTF-8')
 end
 index = File.read('doc/index.html', encoding: 'UTF-8')
