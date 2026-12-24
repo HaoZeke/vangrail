@@ -1,0 +1,10 @@
+;;; Render the offline tutorial and its runnable example.
+(require 'ox-html)
+(require 'ob-tangle)
+(let* ((root (file-name-directory load-file-name))
+       (source (expand-file-name "first-input.org" root))
+       (target (expand-file-name "../doc/first-input.html" root)))
+  (org-babel-tangle-file source)
+  (with-current-buffer (find-file-noselect source)
+    (org-export-to-file 'html target nil nil nil nil)
+    (kill-buffer)))

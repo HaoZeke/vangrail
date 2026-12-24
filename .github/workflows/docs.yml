@@ -37,8 +37,16 @@ jobs:
       - name: Install yard
         run: gem install --no-document yard
 
-      - name: Build
-        run: yard doc
+      - uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7
+        with:
+          version: '30.1'
+
+      - name: Build the API and check the offline tutorial
+        run: |
+          yard doc
+          emacs --batch -Q --load docs/export.el
+          ruby -Ilib doc/first-input.rb
+          ruby scripts/publish_docs.rb "$GITHUB_SHA"
 
       - name: Inject Antics analytics
         run: |
