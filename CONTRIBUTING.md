@@ -1,6 +1,7 @@
 # Contributing
 
-The documentation tree is [docs/orgmode/index.org](docs/orgmode/index.org).
+The [shared guide](https://github.com/stackhands/.github/blob/main/CONTRIBUTING.md) describes branches, commits and reviews.
+The pages of the manual are Org files under [docs/orgmode](docs/orgmode/index.org).
 The suite is stdlib minitest. There is no bundle.
 
 ```bash

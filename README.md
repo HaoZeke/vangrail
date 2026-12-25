@@ -15,13 +15,14 @@ vangrail is guardrails that run inside a Ruby process. Input, context, and
 output rails, against any OpenAI-compatible endpoint, with no Python service
 in the path and nothing outside the standard library at runtime.
 
-- **Documentation:** [docs/orgmode/index.org](docs/orgmode/index.org)
-- **Tutorial:** [Stop an injected instruction in ten minutes](docs/orgmode/tutorials/first-rails.org)
+- **Documentation:** https://haozeke.github.io/vangrail/
+- **Tutorial:** [Stop an injected instruction in ten minutes](https://haozeke.github.io/vangrail/tutorials/first-rails.html)
 - **Source:** https://github.com/HaoZeke/vangrail
 - **RubyGems:** https://rubygems.org/gems/vangrail
-- **API (YARD):** https://haozeke.github.io/vangrail/
+- **API:** https://haozeke.github.io/vangrail/api/
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **Releases:** [RELEASING.md](https://github.com/stackhands/.github/blob/main/RELEASING.md)
 
 It provides:
 
@@ -51,15 +52,17 @@ gem install vangrail
 ```
 
 That installs the complete enforcement plane and Ruby risk kernels with zero
-runtime gem dependencies. Native linear scoring is a separate package:
+runtime gem dependencies. Native linear scoring is a separate gem, `vangrail-native`.
+RubyGems does not have it, so build it from a clone:
 
 ```bash
-gem install vangrail-native
+gem build vangrail-native.gemspec
+gem install vangrail-native-*.gem
 ```
 
 Encoder, embedding, and judge runtimes are not gem dependencies. Connect them
 as optional bounded-command or endpoint readers; an unconfigured reader reports
-abstention. See [Detection is not authority](docs/orgmode/explanation/two-planes.org).
+abstention. See [Detection is not authority](https://haozeke.github.io/vangrail/explanation/two-planes.html).
 
 From a clone:
 
@@ -102,19 +105,18 @@ end
 
 | I want to… | Go here |
 |---|---|
-| Learn the three sides by running five short programs | [Tutorial](docs/orgmode/tutorials/first-rails.org) |
-| Point the model rails at a local proxy | [llmlite](docs/orgmode/howto/using-llmlite.org) |
-| Name any other endpoint | [Choosing an endpoint](docs/orgmode/howto/choosing-an-endpoint.org) |
-| Screen retrieved documents | [Screening](docs/orgmode/howto/screening-documents.org) |
-| Enforce arguments, sinks, confirmation, and use counts | [Enforce tool calls](docs/orgmode/howto/enforcing-tool-calls.org) |
-| Understand optional readers and joint risk | [Detection is not authority](docs/orgmode/explanation/two-planes.org) |
-| Look up a variable or a rail | [Environment](docs/orgmode/reference/environment.org), [rails](docs/orgmode/reference/rails.org) |
-| Read why `certain?` exists | [Three statuses](docs/orgmode/explanation/three-statuses.org) |
-| Read what this does not do | [Coverage](docs/orgmode/explanation/coverage.org) |
+| Learn the three sides by running five short programs | [Tutorial](https://haozeke.github.io/vangrail/tutorials/first-rails.html) |
+| Point the model rails at a local proxy | [llmlite](https://haozeke.github.io/vangrail/howto/using-llmlite.html) |
+| Name any other endpoint | [Choosing an endpoint](https://haozeke.github.io/vangrail/howto/choosing-an-endpoint.html) |
+| Screen retrieved documents | [Screening](https://haozeke.github.io/vangrail/howto/screening-documents.html) |
+| Enforce arguments, sinks, confirmation, and use counts | [Enforce tool calls](https://haozeke.github.io/vangrail/howto/enforcing-tool-calls.html) |
+| Understand optional readers and joint risk | [Detection is not authority](https://haozeke.github.io/vangrail/explanation/two-planes.html) |
+| Look up a variable or a rail | [Environment](https://haozeke.github.io/vangrail/reference/environment.html), [rails](https://haozeke.github.io/vangrail/reference/rails.html) |
+| Read why `certain?` exists | [Three statuses](https://haozeke.github.io/vangrail/explanation/three-statuses.html) |
+| Read what this does not do | [Coverage](https://haozeke.github.io/vangrail/explanation/coverage.html) |
 
-The long argument (evidence, measurements, reading list) lives under
-[docs/orgmode/explanation/](docs/orgmode/explanation/three-statuses.org),
-not on this page.
+The [explanations in the manual](https://haozeke.github.io/vangrail/#explanation) have the
+evidence, the measurements and the reading list.
 
 ## Tests
 
