@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "vangrail"
+message: If you use this software, please cite it with the metadata from this file.
+type: software
+abstract: "Guardrails that run in your Ruby process: input and output rails, no Python service."
+authors:
+  - family-names: Goswami
+    given-names: Rohit
+    email: rgoswami@ieee.org
+    orcid: "https://orcid.org/0000-0002-2393-8056"
+repository-code: "https://github.com/HaoZeke/vangrail"
+url: "https://haozeke.github.io/vangrail/"
+license: MIT
+version: "0.4.0"
+date-released: "2026-12-17"
