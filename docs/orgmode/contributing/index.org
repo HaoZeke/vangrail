@@ -59,19 +59,22 @@ Conventional Commits, since =cog= builds the changelog from them. The subject
 says what changed; the body says why it was worth changing. A commit that fixes
 a defect should say what the defect actually did, not that a test now passes.
 
-** API docs
+** The manual
+
+One command writes the class reference and builds the manual into =docs/build=.
 
 #+begin_src bash
-gem install yard
-yard doc          # writes ./doc from .yardopts
+pixi run -e docs docbld
 #+end_src
 
-The =API docs= workflow deploys that tree to GitHub Pages on every push to
-=main= and on every version tag.
+The =docs= workflow builds it for each change and publishes =main=.
 
 ** Releasing
 
-=cog bump= rewrites the version, writes the changelog, and tags. Pushing the
-tag runs =.github/workflows/release.yml=, which tests, builds, and publishes
-through RubyGems trusted publishing (GitHub OIDC, environment =release=). A
-published version can be yanked but never replaced.
+The [[https://github.com/stackhands/.github/blob/main/RELEASING.md][shared guide]] describes a release.
+The tag starts =.github/workflows/release.yml=, which builds the gem and publishes it on RubyGems.
+A published version can be yanked but never replaced.
+
+** Conduct
+
+This project follows the [[https://github.com/HaoZeke/vangrail/blob/main/CODE_OF_CONDUCT.md][Contributor Covenant 2.1]].

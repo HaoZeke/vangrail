@@ -11,3 +11,18 @@ ruby = ">=3.2"
 [tasks]
 test = "rake test"
 build = "gem build vangrail.gemspec"
+
+[feature.docs.dependencies]
+emacs = ">=30"
+python = ">=3.12"
+ruby = ">=3.2"
+
+[feature.docs.pypi-dependencies]
+meerkat-stats = { git = "https://github.com/TurtleTech-ehf/meerkat", tag = "v0.10.0", extras = ["site"] }
+
+[feature.docs.tasks]
+yard = "gem install --conservative --no-document yard:0.9.47 && yard doc"
+docbld = { cmd = "sphinx-build -W --keep-going docs/source docs/build", depends-on = ["yard"] }
+
+[environments]
+docs = { features = ["docs"], no-default-feature = true }

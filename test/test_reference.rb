@@ -283,13 +283,12 @@ class TestReference < Minitest::Test
     assert_equal gemspec, lowest, 'CI does not test the oldest Ruby the gemspec accepts'
   end
 
-  # Every symbol the unreleased notes name, resolved against the library.
+  # Every symbol the notes of this version name, resolved against the library.
   #
   # Release notes are read by people deciding whether to upgrade, and a note
   # naming a class that got renamed before the release is worse than no note: it
-  # sends somebody to look for something that never shipped. The section is
-  # written by hand, unlike the released ones below it, which is exactly why it
-  # can drift.
+  # sends somebody to look for something that never shipped. A part of the
+  # section is written by hand, which is exactly why it can drift.
   #
   # Shapes, because a bare substring match would pass on a word that happens to
   # appear in a comment:
@@ -298,7 +297,7 @@ class TestReference < Minitest::Test
   #   Foo#bar         a method bar
   #   Foo.bar         a method bar, on the module or the singleton
   #   CONSTANT        an assignment
-  UNRELEASED = /^## \[Unreleased\](.*?)(?=^## |\z)/m
+  NOTES = /^## (?:\[?Unreleased\]?|v#{Regexp.escape(Vangrail::VERSION)}\b)(.*?)(?=^- - -$|\z)/m
   SYMBOL = /`([A-Z][A-Za-z]*(?:::[A-Za-z]+)*(?:[#.]\w+)?)`/
 
   def library_source
@@ -320,13 +319,13 @@ class TestReference < Minitest::Test
     end
   end
 
-  def test_every_symbol_the_unreleased_notes_name_exists
-    section = File.read(File.join(ROOT, 'CHANGELOG.md'))[UNRELEASED, 1]
+  def test_every_symbol_the_notes_of_this_version_name_exists
+    section = File.read(File.join(ROOT, 'CHANGELOG.md')).scan(NOTES).join
 
-    refute_nil section, 'the changelog has no [Unreleased] section'
+    refute_empty section, "the changelog has no section for #{Vangrail::VERSION}"
     names = section.scan(SYMBOL).flatten.uniq
 
-    refute_empty names, 'the unreleased notes name no symbols, so this checks nothing'
+    refute_empty names, 'the notes of this version name no symbols, so this checks nothing'
     missing = names.reject { |n| defined_symbol?(n) }
 
     assert_empty missing, "the unreleased notes name symbols the library does not define: #{missing.join(', ')}"

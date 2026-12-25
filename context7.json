@@ -4,7 +4,6 @@
   "description": "Vangrail verification and guardrail tooling",
   "folders": [
     "docs",
-    "doc",
     "README.md"
   ],
   "excludeFolders": [

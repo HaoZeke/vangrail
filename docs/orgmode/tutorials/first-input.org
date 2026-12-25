@@ -1,21 +1,17 @@
 #+title: Test an input rule
-#+language: en
-#+options: toc:nil num:nil author:nil date:nil creator:nil html-postamble:nil html-preamble:nil html-style:nil html-scripts:nil ^:nil
-#+html_doctype: html5
-#+html_head: <style>html{color-scheme:light dark}body{font:1.08rem/1.6 system-ui,sans-serif;margin:3rem auto;padding:0 1rem;max-width:45rem}pre{overflow:auto;background:rgba(127,127,127,.13);padding:1rem}a{text-underline-offset:.18em}code{overflow-wrap:anywhere}</style>
 
-A bulletin board accepts public notes. A contributor labels a draft
-"internal only" and you want the application to stop before posting it.
+A bulletin board accepts public notes.
+A contributor labels a draft "internal only", and the application should stop before it posts the note.
 Use a named pattern so the result tells you which rule matched.
 
 * Run the example
 
 Use Ruby 3.2 or newer. Install the library with =gem install vangrail=
-and save the Ruby block as =first-input.rb=. Run =ruby first-input.rb=.
+and save the Ruby block below as =first-input.rb=. Run =ruby first-input.rb=.
 To test a checkout, run =ruby -Ilib first-input.rb= from its root.
 All three checks run offline.
 
-#+begin_src ruby :tangle ../doc/first-input.rb
+#+begin_src ruby
 require 'vangrail'
 
 rule = Vangrail::Rails::Pattern.new(
@@ -57,5 +53,4 @@ Change the pattern to =private note= and run again. The assertion for
 the blocked draft should fail. Change the draft label to match the new
 rule and repeat the check.
 
-See the [[https://haozeke.github.io/vangrail/Vangrail/Rails/Pattern.html][pattern interface]], [[https://haozeke.github.io/vangrail/Vangrail/Result.html][result fields]] and the
-[[https://haozeke.github.io/vangrail/][library reference]].
+The reference describes the [[https://haozeke.github.io/vangrail/api/Vangrail/Rails/Pattern.html][pattern rail]] and the [[https://haozeke.github.io/vangrail/api/Vangrail/Result.html][fields of a result]].

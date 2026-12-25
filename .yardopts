@@ -4,9 +4,6 @@
 --protected
 --embed-mixins
 --no-progress
---output-dir doc
+--output-dir build/yard
+--readme docs/api.md
 lib/**/*.rb
--
-README.md
-CHANGELOG.md
-LICENSE

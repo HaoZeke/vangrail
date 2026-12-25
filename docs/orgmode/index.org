@@ -4,16 +4,18 @@
 
 * vangrail
 
-[[file:../assets/vangrail-mark.jpg]]
+#+attr_rst: :title Guardrails inside a Ruby process
+#+begin_hero
+/Vangrail/ is Dutch for the steel barrier at the edge of a road.
+It does not stop you driving. It stops one bad moment becoming a worse one.
 
-[[file:../assets/vangrail-icon.jpg]]
+- Ruby
+- No runtime gems
+- [[file:tutorials/first-rails.org][Get started]]
+#+end_hero
 
-/Vangrail/ is Dutch for the steel barrier at the edge of a road. It does not
-stop you driving; it stops one bad moment becoming a worse one.
-
-Guardrails that run inside a Ruby process. Input and output rails, plus rails
-for the documents a retrieval step just fetched, with no Python service
-anywhere in the path and nothing outside the standard library at runtime.
+vangrail checks the question, the documents of a retrieval step and the answer of a model.
+There is no Python service in the path, and nothing outside the standard library at runtime.
 
 ** Install
 
@@ -44,10 +46,9 @@ A rail is an object with one method. A regex check, a safety classifier, a
 Colang flow, and a call out to somebody's NeMo Guardrails server all use that
 protocol, sit in the same ordered list, and answer the same way.
 
-** Getting started
+** Tutorials
 
-Start here if you have not used this before.
-
+- [[file:tutorials/first-input.org][Test an input rule]]. One pattern and three checks.
 - [[file:tutorials/first-rails.org][Stop an injected instruction in ten
   minutes]]. No key, no endpoint, no network.
 
@@ -75,7 +76,7 @@ does, no argument for any of it.
 - [[file:reference/rails.org][The built-in rails]]
 - [[file:reference/nlp.org][The text analysis layer]]
 - [[file:reference/evaluation-artifacts.org][Evaluation schemas and regeneration commands]]
-- [[https://haozeke.github.io/vangrail/][YARD class reference]]
+- [[https://haozeke.github.io/vangrail/api/][Class reference]]
 
 ** Explanation
 
@@ -94,10 +95,47 @@ live here, not on the README.
   can promise]]
 - [[file:explanation/coverage.org][What this covers, and what it does not]]
 
-** Elsewhere
+** Contributing
 
-- [[file:changelog.org][Changelog]]
-- [[file:code_of_conduct.org][Code of conduct]]
 - [[file:contributing/index.org][Contributing]]
 - [[file:contributing/style.org][Ruby style]]
 - [[file:contributing/testing.org][How the suite is run]]
+
+#+begin_export rst
+.. toctree::
+   :hidden:
+   :caption: Tutorials
+
+   tutorials/first-input
+   tutorials/first-rails
+
+.. toctree::
+   :hidden:
+   :caption: How-to guides
+   :glob:
+
+   howto/*
+
+.. toctree::
+   :hidden:
+   :caption: Reference
+   :glob:
+
+   reference/*
+
+.. toctree::
+   :hidden:
+   :caption: Explanation
+   :glob:
+
+   explanation/*
+
+.. toctree::
+   :hidden:
+   :caption: Development
+
+   contributing/index
+   contributing/style
+   contributing/testing
+   changelog
+#+end_export

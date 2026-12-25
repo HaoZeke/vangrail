@@ -1,67 +1,19 @@
-# YARD API docs on GitHub Pages.
-#
-# The gem has no runtime documentation site of its own. This job builds
-# the YARD tree from lib/ and deploys it so a stranger can read the
-# classes without cloning. It does not install the gem and it does not
-# touch RubyGems.
-name: API docs
+name: docs
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
   workflow_dispatch:
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  yard:
-    name: yard
-    runs-on: ubuntu-latest
+  docs:
     permissions:
       contents: read
       pages: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1
-        with:
-          ruby-version: '3.4'
-          bundler-cache: false
-
-      - name: Install yard
-        run: gem install --no-document yard
-
-      - uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7
-        with:
-          version: '30.1'
-
-      - name: Build the API and check the offline tutorial
-        run: |
-          yard doc
-          emacs --batch -Q --load docs/export.el
-          ruby -Ilib doc/first-input.rb
-          ruby scripts/publish_docs.rb "$GITHUB_SHA"
-
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
-        with:
-          path: doc
-
-  deploy:
-    name: deploy
-    needs: yard
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+    uses: stackhands/.github/.github/workflows/docs-pages.yml@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main
