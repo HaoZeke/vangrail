@@ -129,7 +129,9 @@ jobs:
       # A gemspec that does not build is a release that fails at the worst
       # moment, so it is built on every change rather than at tag time.
       - name: Build
-        run: gem build vangrail.gemspec
+        run: |
+          gem build vangrail.gemspec
+          gem build vangrail-native.gemspec
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

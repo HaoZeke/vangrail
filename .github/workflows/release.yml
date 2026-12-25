@@ -1,73 +1,38 @@
-# Builds the gem on a version tag and pushes it through RubyGems
-# trusted publishing (OIDC). No long-lived API token is stored here.
-#
-# The matching pending/trusted publisher on RubyGems.org is:
-#   owner HaoZeke, repo vangrail, workflow release.yml, environment release.
-name: Release
+name: release
 
 on:
   push:
-    tags: ['v[0-9]*']
-  workflow_dispatch:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
 
 permissions:
   contents: read
 
 jobs:
-  test:
-    name: test
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1
-        with:
-          ruby-version: '3.4'
-          bundler-cache: false
-
-      - name: Install minitest
-        run: gem install --no-document minitest
-
-      - name: Load the library with no bundle
-        run: ruby -Ilib -e 'require "vangrail"; puts Vangrail::VERSION'
-
-      - name: Test
-        run: rake test
+  tag:
+    uses: stackhands/.github/.github/workflows/release-tag.yml@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main
 
   package:
-    name: package
+    needs: tag
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1
         with:
           ruby-version: '3.4'
           bundler-cache: false
 
-      # Artifact is built from the checkout only. Publish pushes this gem
-      # and does not run gem install.
-      - name: Load the library with no bundle
-        run: ruby -Ilib -e 'require "vangrail"; puts Vangrail::VERSION'
+      - run: gem build vangrail.gemspec
 
-      - name: Build
-        run: gem build vangrail.gemspec
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gem
           path: '*.gem'
           if-no-files-found: error
 
+  # The trusted publisher on rubygems.org: HaoZeke/vangrail, release.yml, environment release.
   publish:
-    name: publish
-    needs: [test, package]
-    # Branch workflow_dispatch must not push a gem. Tag dispatch still can.
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -84,8 +49,19 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: false
 
-      - name: Configure RubyGems credentials
-        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
 
-      - name: Publish
-        run: gem push packaged/*.gem
+      - run: gem push packaged/*.gem
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: stackhands/.github/.github/actions/release@5f32bbaf32c05f02b53ee0672ddd13ac9c021e3d # main
+        with:
+          artifacts: gem
