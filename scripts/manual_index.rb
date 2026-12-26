@@ -7,7 +7,7 @@ require 'json'
 # must resolve without a base tag, even several directories below the index.
 class ManualIndex
   ROOT = 'https://haozeke.github.io/vangrail/'
-  IMAGE = "#{ROOT}docs/assets/preview.png"
+  IMAGE = "#{ROOT}docs/assets/preview.png".freeze
   SUMMARY = 'Test input rules, check retrieved documents and handle results with vangrail, ' \
             'a Ruby library that runs inside your application.'
   TITLE = 'vangrail | Input and output checks in Ruby'
@@ -24,7 +24,7 @@ class ManualIndex
     summary = home ? SUMMARY : "#{title}. #{SUMMARY}"
 
     page.sub!(/<html\b(?![^>]*\blang=)/i, '<html lang="en"')
-    page.sub!(%r{<title>.*?</title>}mi, "<title>#{TITLE}</title>") if home
+    page.sub!(/<title>.*?<\/title>/mi, "<title>#{TITLE}</title>") if home
     tags = preview(url, CGI.escapeHTML(title), CGI.escapeHTML(summary))
     tags += software_record if home
     @urls << url
@@ -55,7 +55,7 @@ class ManualIndex
   private
 
   def page_title(page)
-    text = page[%r{<title>(.*?)</title>}mi, 1]
+    text = page[/<title>(.*?)<\/title>/mi, 1]
     raise 'Missing manual page title' if text.to_s.strip.empty?
 
     CGI.unescapeHTML(text.split.join(' '))
