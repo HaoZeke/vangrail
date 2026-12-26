@@ -4,6 +4,7 @@
 # the root of the checkout. Keep the Org sources at the same revision as the API.
 require 'fileutils'
 require 'pathname'
+require_relative 'manual_index'
 
 revision = ARGV.fetch(0)
 abort 'Expected a full source revision' unless revision.match?(/\A[0-9a-f]{40}\z/)
@@ -37,6 +38,7 @@ abort 'Missing Org manual link' unless index.include?("#{root}/docs/orgmode/inde
 head = File.read('docs/reader-head.html', encoding: 'UTF-8')
 controls = File.read('docs/reader-controls.html', encoding: 'UTF-8')
 badges = Pathname('doc/docs/assets/badges')
+manual = ManualIndex.new
 Dir.glob('doc/**/*.html').each do |file|
   page = File.read(file, encoding: 'UTF-8')
   if file == 'doc/frames.html'
@@ -54,7 +56,9 @@ Dir.glob('doc/**/*.html').each do |file|
   path = badges.relative_path_from(Pathname(file).dirname)
   footer = controls.gsub('@badges@', path.to_s)
   abort "Duplicate reader controls in #{file}" if page.include?('antics.js')
-  abort "Missing head in #{file}" unless page.sub!(/<\/head>/i) { |tag| head + tag }
+  metadata = manual.annotate(file, page)
+  abort "Missing head in #{file}" unless page.sub!(/<\/head>/i) { |tag| metadata + head + tag }
   abort "Missing body in #{file}" unless page.sub!(/<\/body>/i) { |tag| footer + tag }
   File.write(file, page, encoding: 'UTF-8')
 end
+manual.write

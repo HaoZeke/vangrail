@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">vangrail</title>
+  <desc id="desc">Test input rules, check retrieved documents and handle results with vangrail, a Ruby library that runs inside your application.</desc>
+  <rect width="1200" height="630" fill="#132137"/>
+  <path d="M712 0h488v630H712z" fill="#9fd3f9"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#faf7ed">
+    <text x="62" y="90" fill="#9fd3f9" font-size="22" font-weight="bold" letter-spacing="4">RUBY</text>
+    <text x="56" y="285" font-weight="bold" font-size="99" letter-spacing="-3">vangrail</text>
+    <text x="61" y="407" font-size="35">Check text as it enters</text>
+    <text x="61" y="455" font-size="35">and leaves a Ruby app.</text>
+    <path d="M62 533h585" stroke="#6b7889"/>
+    <text x="62" y="579" font-family="DejaVu Sans Mono, monospace" font-size="20" fill="#9fd3f9">haozeke.github.io/vangrail</text>
+  </g>
+  <g transform="translate(780 140)">
+    <path d="M0 53L128 53" stroke="#132137" stroke-width="5"/>
+    <circle cx="0" cy="53" r="11" fill="#132137"/>
+    <path d="M222 53L347 53" stroke="#132137" stroke-width="5"/>
+    <circle cx="347" cy="53" r="11" fill="#132137"/>
+    <circle cx="175" cy="53" r="43" fill="#faf7ed"/>
+    <path d="M150 53 l16 17 34 -36" fill="none" stroke="#132137" stroke-width="9"/>
+    <path d="M0 175L128 175" stroke="#132137" stroke-width="5"/>
+    <circle cx="0" cy="175" r="11" fill="#132137"/>
+    <circle cx="175" cy="175" r="43" fill="#132137"/>
+    <path d="M155 155L195 195" stroke="#faf7ed" stroke-width="8"/>
+    <path d="M195 155L155 195" stroke="#faf7ed" stroke-width="8"/>
+    <path d="M0 297L128 297" stroke="#132137" stroke-width="5"/>
+    <circle cx="0" cy="297" r="11" fill="#132137"/>
+    <path d="M222 297L347 297" stroke="#132137" stroke-width="5"/>
+    <circle cx="347" cy="297" r="11" fill="#132137"/>
+    <circle cx="175" cy="297" r="43" fill="#faf7ed"/>
+    <path d="M150 297 l16 17 34 -36" fill="none" stroke="#132137" stroke-width="9"/>
+  </g>
+</svg>
