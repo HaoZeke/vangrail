@@ -1,6 +1,6 @@
-<h1 align="center">
+<p align="center">
   <img src="docs/assets/vangrail-mark.jpg" width="420" alt="vangrail: a W-beam crash barrier">
-</h1>
+</p>
 
 <p align="center">
   <img src="docs/assets/vangrail-icon.jpg" width="96" alt="vangrail icon: the beam end and amber lamp">
