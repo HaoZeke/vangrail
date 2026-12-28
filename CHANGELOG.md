@@ -11,6 +11,8 @@ below `Unreleased` is written by hand until it is released.
 
 ### Fixed
 
+- The API manual counts one visit when YARD opens its sidebar. Opening
+  the class list in a separate tab still counts a visit to that page.
 - The API site includes the offline input tutorial and both images.
   Links to the Org manual open the sources for the same revision.
 

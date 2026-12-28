@@ -46,6 +46,15 @@ pages it must leave alone. See
 a pair]]. An assertion that only counts hits is how a rail that flags the
 handbook looks finished.
 
+** Count a visit to the API manual
+
+Open the YARD index with the browser's network panel recording requests.
+Filter for =/api/event=. With tracking enabled, one page view has =n= set
+to =null= and =u= set to the address in the browser. Switch from the class
+list to the method list in the sidebar. Neither list sends an event from
+its frame. Open =class_list.html= in a new tab to check that it records a
+visit to its own address.
+
 ** What this is not
 
 It is not RSpec. thoughtbot's testing defaults assume a Rails app and a
