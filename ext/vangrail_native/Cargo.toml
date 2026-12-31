@@ -9,3 +9,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 magnus = { version = "0.8", features = ["rb-sys"] }
+rgsafemath-core = "0.25"

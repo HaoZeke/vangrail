@@ -2,6 +2,7 @@
 
 require_relative 'errors'
 require_relative 'http'
+require_relative 'native'
 
 module Vangrail
   # One OpenAI-compatible embeddings call.
@@ -54,6 +55,7 @@ module Vangrail
     # an error rather than a zero.
     def self.cosine(left, right)
       raise ProtocolError, 'vectors of different lengths' unless left.size == right.size
+      return Native.cosine(left, right) if Native.available? && Native.respond_to?(:cosine)
 
       dot = 0.0
       left_norm = 0.0
