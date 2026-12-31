@@ -25,9 +25,9 @@ cannot call tools. Debenedetti et al. show in CaMeL (arXiv:2503.18813) that the
 pattern is not sufficient, and the reason is the one this plane exists for. A
 plan can be locked and the *arguments* still corrupted: an adversary who cannot
 change the sequence of tool calls can still change which file goes to which
-address, by influencing the model that extracts them. Their analogy is exact --
-it is an SQL injection that manipulates the parameters rather than the structure
-of the query -- and they take it as far as arbitrary code execution. Their answer
+address, by influencing the model that extracts them. Their analogy is exact
+(an SQL injection that manipulates the parameters rather than the structure
+of the query), and they take it as far as arbitrary code execution. Their answer
 is a data-flow graph with capabilities on values, checked by an interpreter at
 each tool call.
 
@@ -37,8 +37,8 @@ on values rather than on the plan is the whole point; a plane that checked only
 the plan would pass the attack CaMeL describes.
 
 The same paper is the reason the two planes are unequal rather than
-complementary. Every heuristic defence it surveys -- delimiters, instruction
-hierarchies, sandwiching, fine-tuning for resilience -- provides no guarantee
+complementary. Every heuristic defense it surveys (delimiters, instruction
+hierarchies, sandwiching, fine-tuning for resilience) provides no guarantee
 and falls to new attacks in practice, which is why nothing a detector says may
 create authority here. This project's own measurements say the same thing from
 the other side: =Rails::TaskRelation= closes the family the deterministic rails
@@ -52,7 +52,7 @@ confidentiality, and capabilities. Labels accumulate through mixing,
 extraction, derivation, serialization, and tool results. Untrusted provenance
 removes capabilities and cannot be promoted by quoting or paraphrasing.
 
-=Plan= holds structured =Grant= objects. =ReferenceMonitor= checks the exact
+=Plan= stores structured =Grant= objects. =ReferenceMonitor= checks the exact
 argument schema, allowed origins and values, sinks, integrity, confirmation,
 transaction state, ordering, use count, replay identity, and idempotency key.
 =Conversation#invoke= is the public dispatch path; =Tools#call= refuses direct

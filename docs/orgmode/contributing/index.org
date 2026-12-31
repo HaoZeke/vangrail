@@ -6,7 +6,7 @@
 
 ** Running the tests
 
-The suite is stdlib minitest. There is no bundle to install. =rake test=
+The suite is stdlib minitest, with no bundle to install. =rake test=
 loads every file into one process so the count is true and coverage sees
 the whole library. See [[file:testing.org][How the suite is run]].
 

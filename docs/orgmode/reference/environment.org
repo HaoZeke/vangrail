@@ -64,7 +64,7 @@ default.
 Generate a canary with =Vangrail::Rails::Canary.generate=, put it in your system
 prompt, and name it here. Without a token there is nothing to check.
 
-The canary catches the exact marker and nothing else, so a model that summarises
+The canary catches only the exact marker, so a model that summarises
 its instructions walks past it. =GUARDRAILS_PROMPT_FILE= names the file holding
 the text that must not come back out and adds =Rails::PromptLeak=, which
 compares an answer's sentences against it and redacts the ones reproducing it. A
@@ -94,7 +94,7 @@ difference.
 
 No embedding model named means no =semantic= rail can be built. Asked for and
 unbuildable leaves =Rails::Missing= in the list, so the pass stays uncertain
-instead of resting on the offline rails.
+instead of falling back to the offline rails.
 
 ** A classifier fitted on your own traffic
 
@@ -157,14 +157,14 @@ without writing code:
 Credentials resolve most explicit first: the variable, then the file, then
 =pass=. An override replaces the configured source rather than being tried
 before it, so pointing a key file at nothing means there is no key. Whichever
-variable holds the credential, the same name with =_FILE= appended names a file
+variable stores the credential, the same name with =_FILE= appended names a file
 holding it instead, so a deployment that already documents its own variable does
 not have to rename it.
 
 ** Overriding a provider by its own name
 
 Every registered provider also reads two variables named after itself, its name
-upcased with anything but a letter or digit turned into an underscore:
+upcased with anything but a letter or digit replaced by =_=:
 
 | Variable            | Effect                                     |
 |---------------------+--------------------------------------------|

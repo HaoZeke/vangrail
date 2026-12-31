@@ -57,7 +57,7 @@ Its citation has not been generated yet. Refusing an answer for arriving slowly
 would be a worse failure than the one being fixed.
 
 Set the interval with =interval:=. Lower means more checks over shorter text;
-the rails are regexps, so the cost is real but small.
+the rails are regexps, so each check takes microseconds.
 
 ** What this buys, exactly
 

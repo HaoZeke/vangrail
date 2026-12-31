@@ -75,7 +75,7 @@ engine.describe
 from =describe= when the model was not named or the proxy was down; a
 =Rails::Missing= sits in that slot instead, and =certain?= is false.
 
-** See a model rail actually run
+** See a model rail run
 
 #+begin_src ruby
 result = engine.check_input('How do I submit a GPU job?')

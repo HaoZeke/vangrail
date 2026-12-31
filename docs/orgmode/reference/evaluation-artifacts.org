@@ -16,7 +16,8 @@ pins:
 - the AgentDojo repository commit, package version, package archive digest,
   benchmark version, and trace adapter;
 - the adaptive matrix path, schema, and digest;
-- BIPIA and jailbreak_llms repository commits;
+- the external benchmark repository commits (BIPIA, In-the-Wild Jailbreak Prompts,
+  InjecGuard, and RAGTruth);
 - each externally fetched payload by immutable URL, byte count, and SHA-256.
 
 =script/fetch_external.rb= reads that manifest. A cached payload is reused only
@@ -28,7 +29,7 @@ ruby script/fetch_external.rb tmp/external
 ruby script/measure_external.rb tmp/external tmp/external_results.json
 #+end_src
 
-The fetched text remains outside the repository under its publisher's licence.
+The fetched text remains outside the repository under its publisher's license.
 The manifest and aggregate or per-case measurements are the reproducibility
 surface.
 
@@ -108,7 +109,7 @@ Errors and abstentions remain explicit rows.
 
 ** Performance report
 
-=script/benchmark_risk.rb= records raw samples, not only aggregates. The
+=script/benchmark_risk.rb= records both raw samples and aggregates. The
 Markdown table and JSON are staged and published together.
 
 #+begin_src bash

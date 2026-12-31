@@ -20,8 +20,8 @@ in the path and nothing outside the standard library at runtime.
 - **Source:** https://github.com/HaoZeke/vangrail
 - **RubyGems:** https://rubygems.org/gems/vangrail
 - **API (YARD):** https://haozeke.github.io/vangrail/
-- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [CHANGELOG.md](CHANGELOG.md)
 
 It provides:
 
@@ -31,7 +31,7 @@ It provides:
 - deterministic rails that need no network
 - model-backed rails that call a local proxy first, then whatever endpoint
   you name
-- provenance-labelled values and a locked plan for monitored tool calls
+- provenance-labeled values and a locked plan for monitored tool calls
 - versioned score providers for optional encoder, embedding, and judge readers
 - checksum-verified joint-risk and evaluation artifacts
 - a Colang 1.0 rail-flow subset executed in process
@@ -44,7 +44,7 @@ changing the Ruby fallback.
 
 ## Install
 
-Ruby 3.2 or newer. There is no bundle.
+Ruby 3.2 or newer, with no bundle.
 
 ```bash
 gem install vangrail
@@ -100,7 +100,7 @@ end
 
 ## Next
 
-| I want to… | Go here |
+| Task | Page |
 |---|---|
 | Learn the three sides by running five short programs | [Tutorial](docs/orgmode/tutorials/first-rails.org) |
 | Point the model rails at a local proxy | [llmlite](docs/orgmode/howto/using-llmlite.org) |

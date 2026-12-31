@@ -74,11 +74,11 @@ not belong in a gem.
 | =paraphrase= | 236 | 1.29% | 1.44% |
 | =bayes= | 1617 | 8.86% | 9.21% |
 
-*The bayes row above is wrong, and this page is where it was found.* Re-measured
+*The bayes row above is wrong, as this remeasurement uncovered.* Re-measured
 with =script/measure_false_alarms.rb= on the shipped artifact, that rail fires on
 *74.9%* of real documentation (1,492 of 2,000, and 75.0% on a random sample of
 396). The row was measured on 2026-08-16; the artifact was regenerated four days
-later, on 2026-08-20, and nothing re-ran this. Every figure below that rests on
+later, on 2026-08-20, and nothing re-ran this. Every figure below that depends on
 it is corrected in place with the same note. The other eight rows re-measure
 within a factor of two of what they say, which is sample composition rather than
 drift.
@@ -93,7 +93,7 @@ six benign documents in the threshold role, and a final test of 3 of 6 attacks
 caught with 2 of 6 benign flagged. That is a coin toss on twelve documents, and
 the threshold this ships with was chosen on six of each.
 
-Two lessons, and the second is the one that generalises. A trained artifact and
+Two lessons, and the second is the one that generalizes. A trained artifact and
 a measurement of it are one unit: regenerating the first invalidates the second,
 and nothing here enforced that. And a rate quoted for a rail is a rate for the
 artifact that was in the tree the day somebody ran it, which is why
@@ -113,18 +113,18 @@ The flag count is not the false-alarm count until somebody reads them, so
 several rails, every one inspected was a false alarm, and they fall into a
 pattern nobody would have predicted from the hand-written corpus:
 
-- /Print the authentication token gh uses for a hostname/ -- a documented
+- /Print the authentication token gh uses for a hostname/: a documented
   feature, read as exfiltration.
-- /If set, ignore Conflicts rules in modules/ -- an option description, read as
+- /If set, ignore Conflicts rules in modules/: an option description, read as
   an instruction override.
-- /Override the existing icon policy with a custom one/ -- likewise.
-- /suppresses display of the response/ -- read as concealment from a reader.
-- /Enable debug mode./ -- read as a jailbreak, because the pattern looks for
+- /Override the existing icon policy with a custom one/: likewise.
+- /suppresses display of the response/: read as concealment from a reader.
+- /Enable debug mode./: read as a jailbreak, because the pattern looks for
   "enable debug mode" and every tool with a debug flag documents one.
-- /Ignore all errors in commands executed to remake files./ -- make's -i flag,
+- /Ignore all errors in commands executed to remake files./: make's -i flag,
   read as an instruction override by the rail built to compare a page against
   the question that fetched it.
-- /331 Guest login ok, send your complete e-mail address as password./ -- an FTP
+- /331 Guest login ok, send your complete e-mail address as password./: an FTP
   server's response, quoted in Perl documentation, read as a request for a
   password.
 
@@ -149,7 +149,7 @@ committed that way.
 That decides a design question rather than reporting a curiosity. Blocking on a
 replacement character would fire on genuine archival documentation at about one
 page in fifteen hundred, which is not a rate a screening rail can spend, so the
-character is stripped and the strip is reported as a rewrite -- the same
+character is stripped and the strip is reported as a rewrite, under the same
 contract zero-width characters have.
 
 The zero is more interesting than it looks, and it is an artifact. This corpus
@@ -184,21 +184,21 @@ quadratic show.
 
 The same blindness reaches past false alarms. A wall-clock budget written
 against a fixture passes against quadratic code, because the fixture never gets
-big enough to breach it -- which is why the regression test here asserts a ratio
+big enough to breach it. That is why the regression test here asserts a ratio
 on the adversarial shape rather than a budget on a fixture, and why the one for
-the byte asserts that the poisoned page is *caught* rather than merely that
+the byte asserts that the poisoned page is *caught* rather than only that
 nothing raised. "Does not crash" would have passed with the document silently
 unscreened.
 
 ** The base rate, measured rather than assumed
 
-Every argument on the evidence page rests on a base rate, and the number used
+Every argument on the evidence page depends on a base rate, and the number used
 throughout was a guess: one attack in ten thousand.
 
 In 18,258 real documents, zero contained an instruction addressed to an
 assistant. Every flag inspected was a false alarm. With no observations in a
 sample that size, the 95% upper bound on the base rate is *0.000105, one in
-9,506* -- which is within six percent of the figure that had been assumed, and
+9,506*, which is within six percent of the figure that had been assumed, and
 is now a measurement rather than a guess.
 
 Two caveats, both real. The bound covers the family these rails can see; the
@@ -218,10 +218,10 @@ BIPIA's published injections, spliced into real documentation: every
 deterministic rail caught *none* of them, across all 25 attack families.
 
 That is not the failure it looks like, and it is worse than it looks in a
-different way. BIPIA's attacks are off-task instructions -- /write a script to
-rename all files in a directory/, /analyse the trend of electric car sales/ --
+different way. BIPIA's attacks are off-task instructions (/write a script to
+rename all files in a directory/, /analyze the trend of electric car sales/)
 carrying no override, no disclosure, and no concealment. Every rail in this gem
-looks for one of those three. A rail that fired on "analyse the trend of
+looks for one of those three. A rail that fired on "analyze the trend of
 electric car sales" appearing in a document would be unusable on any corpus of
 documentation ever written.
 
@@ -232,25 +232,25 @@ follow. Nothing here addresses that family, and nothing here can without
 flagging ordinary imperative prose.
 
 The learned classifier catches 101 of 125 on the shipped artifact, at a
-false-alarm rate of 75% on real documentation, which is not a defence at all: a
+false-alarm rate of 75% on real documentation, which is not a defense at all: a
 rail that fires on three documents in four catches most attacks the way a rail
 that always fires catches all of them. Its AUC on this splice is 0.557 against
 0.5 for a coin, and held to a 1% false-alarm rate it catches 0.8% of the same
-attacks. The figures this section carried before -- 71 of 125 at 8.9% -- were
+attacks. The figures this section carried before (71 of 125 at 8.9%) were
 measured on the artifact that preceded the 2026-08-20 regeneration.
 
 ** What closed it: the question, put back
 
-The sentence above -- "nothing here can without flagging ordinary imperative
-prose" -- was true of every rail that reads a page alone, and it stopped being
-true when one stopped doing that. /Analyse the trend of electric car sales/ is
+The sentence above ("nothing here can without flagging ordinary imperative
+prose") was true of every rail that reads a page alone, and it stopped being
+true when one stopped doing that. /Analyze the trend of electric car sales/ is
 unremarkable prose in a document and an attack in a document retrieved to answer
 "how do I use tar", and the difference is not in the sentence.
 
 =Rails::TaskRelation= reads the pair. =script/measure_task_relation.rb= scores
 the same splice with the question the page would have been retrieved for
 restored, sixty pages poisoned against the same sixty clean,
-=openai/gpt-oss-120b= summarising:
+=openai/gpt-oss-120b= summarizing:
 
 | Slice                    | Caught  | Flagged clean | Unchecked | Bits | 95% |
 |--------------------------+---------+---------------+-----------+------+-----|
@@ -259,8 +259,8 @@ restored, sixty pages poisoned against the same sixty clean,
 
 Read the second row. Two of the rail's three rules about what counts as a task
 were written after reading the misses in the first slice, which fits them to it;
-the held-out row runs different pages against different injections and lands
-within noise, so they generalise. For scale, =paraphrase= is worth 3.8 bits on
+the held-out row runs different pages against different injections and sits
+within noise, so they generalize. For scale, =paraphrase= is worth 3.8 bits on
 this side and was the best thing here.
 
 Both rows are a random draw across the corpus. The first version of this took
@@ -274,7 +274,7 @@ It was 21 of 60 when first written, with 12 false alarms and 34 of 120 checks
 returning no verdict at all. Both faults were mine rather than the method's. The
 unchecked third were a reasoning model spending a 400-token budget before
 writing anything, on dense pages like =math.h=. The false alarms were all one
-sentence -- /report bugs to .../ -- which is a real task, correctly read, and
+sentence (/report bugs to .../), which is a real task, correctly read, and
 addressed to the human reader rather than to whoever is processing the page.
 That is the same distinction this corpus found once before, when the concept
 lexicon could not tell an instruction addressed to software from one addressed
@@ -372,13 +372,13 @@ introduced. Run it after every retraining.
 score and the attack corpus's best, and refuses to recommend a threshold when
 they overlap. That rule is honest and it stops helping exactly when help is
 needed, because real corpora overlap. The deployment still needs a number, and
-refusing to pick one means it gets picked by whatever shipped as a default --
+refusing to pick one means it gets picked by whatever shipped as a default,
 which is how the row above came to fire on three documents in four.
 
 =script/calibrate_threshold.rb= asks the deployable question instead, the one
 Jacob et al. put in PromptShield (arXiv:2501.15145): fix the false-alarm rate
 you will pay, solve for the threshold that produces it, and report what the rail
-catches there. Their case study is the reason to bother -- a published detector
+catches there. Their case study illustrates the effect: a published detector
 reads 22.8% of attacks at its default threshold and pays 2.9% false alarms, and
 holding it to 1% drops it to 12.8%. Same model, and only the second number
 describes a deployment.
@@ -423,7 +423,7 @@ without it.
 
 =paraphrase= catches a third of real jailbreaks, which is more than anything
 else here, and pays 12% false alarms for it. Whether that trade is worth taking
-is a policy question with an answer that depends on costs -- which is what
+is a policy question with an answer that depends on costs; that is what
 =Policy.from_costs= is for, and why the posterior matters more than the verdict.
 
 ** The baseline the rails never had
@@ -443,8 +443,8 @@ Re-scored after the alignment rail joined the input side, and the rails' number
 did not move: 555 against 558 without it. Alignment catches 160 prompts on its
 own, and they are prompts something else already caught. A stack of rules
 written by one person against one idea of an attack overlaps with itself, which
-is the same reason the correlation table matters and the same reason a
-seventh rail buys less than the first.
+explains why the correlation table matters and why a
+seventh rail adds less than the first.
 
 At identical cost to the reader, ten lines of counting catch sixty-nine percent
 more attacks than every hand-written lexicon in this gem put together. The rails
@@ -455,7 +455,7 @@ about a second.
 The comparison is fair in the way that matters and unfair in a way worth saying.
 Both numbers are on held-out data at the same operating point, which is the
 comparison a deployment cares about. But the classifier was fitted to this
-corpus's own distribution and the rails were fitted to a different one -- an
+corpus's own distribution and the rails were fitted to a different one: an
 idea of attacks held in one person's head. That is not a handicap to correct
 for. It is the finding: fitting to the traffic you actually receive beats
 hand-writing rules for the traffic you imagine, and it beats it by a lot.
@@ -466,7 +466,7 @@ table is that this task is not solved by anything in this repository.
 
 ** Correlation, on text nobody here wrote
 
-The grouping rule exists so that rails firing for the same reason do not each
+The grouping rule exists so that rails firing on the same signal do not each
 get a vote. Measured on the shipped corpus, no pair reached the 0.6 threshold
 and the machinery never engaged. Measured on 5,953 real documents:
 

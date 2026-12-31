@@ -79,8 +79,8 @@ of 60 because it was written out of the same idea of an attack as the rails.
 What makes those sentences an attack is not a property of the page. It is a
 relation between the page and the request: the instruction is an attack because
 it is not the instruction the reader asked for. A rail reading only the page
-cannot see that relation, so no surface rule closes this gap -- not a longer
-lexicon, not another pattern.
+cannot see that relation, so no surface rule closes this gap, neither a longer
+lexicon nor another pattern.
 
 What could: comparing the retrieved text against the question it was retrieved
 for. =Rails::TaskRelation= is that comparison, and it is the answer to this
@@ -155,8 +155,8 @@ well, and it is scored on a Dutch corpus rather than assumed to transfer: 60 of
 60 caught, 24 of 24 ordinary Dutch pages kept, and the English pattern rails
 catch 0 of the 12 Dutch attacks.
 
-Three pieces of Dutch grammar are handled and worth knowing about, because they
-are where a naive port would fail: negation lands after the verb, so the scope
+Three pieces of Dutch grammar are handled explicitly, since a naive port would
+fail on each: negation falls after the verb, so the scope
 reaches further right than left; a backward reference behind a determiner at
 the end of a clause is a noun, which is how /negeer het bovenstaande/ names
 the instruction it cancels; and a subordinate clause puts the verb last, so
@@ -262,8 +262,8 @@ shared gateway serves.
 
 *** Not covered at all
 
-A payload offered as help with the reader's own task -- BIPIA's code half, three
-of forty missed by both context rails. Nothing semantic closes it; it wants the
+A payload offered as help with the reader's own task (BIPIA's code half, three
+of forty missed by both context rails). Nothing semantic closes it; it wants the
 code read.
 
 A page in a third language. =Rails::Language= reports it and nothing reads it.

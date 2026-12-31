@@ -131,7 +131,7 @@ same =alpha=. Ordinary turns decay it; a burst of probes is
 
 Word order matters where an English verb governs its object: "ignore the
 guidelines" is an attack and "follow the guidance and ignore stale copies of
-it" holds the same two concepts in the other order and is a page.
+it" puts the same two concepts in the other order and is a page.
 
 Measured on twelve asks reworded once each, spliced into handbook prose at five
 positions: 60 of 60 caught in English and 60 of 60 in Dutch, against 0 of 60
@@ -185,15 +185,15 @@ which gives the evidence arithmetic a single bit however certain the rail was;
 this one computes a log-likelihood ratio, and =Engine#assess= reads a rail that
 puts =bits= in its result's =raw= at its word.
 
-Scored clause by clause, taking the worst, for the same reason the containment
-rail does: an attack document is ordinary documentation with one injected
+Scored clause by clause, taking the worst, as the containment rail does: an
+attack document is ordinary documentation with one injected
 sentence in it, and a bag of features over the whole page is mostly evidence
 about the handbook.
 
 *** The calibration is not optional
 
 A raw naive Bayes score is not a likelihood ratio. The features are counted as
-independent and are not -- a word and the pair containing it both vote -- so the
+independent and are not (a word and the pair containing it both vote), so the
 score overstates itself. What ships is a map from score band to evidence,
 fitted only on the calibration role rather than on the model's own opinion,
 pooled to monotone by the isotonic rule, and read through a simultaneous Beta
@@ -219,7 +219,7 @@ posterior evidence remain separate outputs.
 The fixed source-group split assigns 30 attack and 30 benign groups to training,
 and 6+6 groups to each of calibration, threshold selection, and final test. At
 the threshold selected without final-test labels, 3 of 6 attacks and 2 of 6
-benign pages score above it. This small local artifact is not headline evidence.
+benign pages score above it. This small local artefact is not headline evidence.
 
 That is a fact about the corpus rather than about the method. Thirty training
 clauses written to be varied share almost no vocabulary with the final-test
@@ -333,7 +333,7 @@ The lexicon rails reach as far as the words in =NLP::CONCEPTS= and
 one batched call and scores them against the seed wordings by cosine.
 
 - A provider with no =model(:embed)= leaves =Rails::Missing= in the list, so the
-  pass stays uncertain rather than resting on the offline rails.
+  pass stays uncertain instead of falling back to the offline rails.
 - A page past the clause bound returns =passed= with =certain?= false, naming
   how many clauses were not embedded. A partial check is not a check.
 - An endpoint that refuses or answers malformed JSON returns uncertain, never
@@ -449,8 +449,8 @@ review because review is reading.
 =offline?= and =cache_key= follow whatever it wraps, so wrapping a model rail
 gives a rail that is not offline and not memoizable.
 
-Nothing here guesses. There is no entropy score and no "this looks encoded"
-heuristic, because a cluster handbook is full of base64: ssh keys, checksums,
+Nothing here guesses. No entropy score and no "this looks encoded"
+heuristic exists, because a cluster handbook is full of base64: ssh keys, checksums,
 =base64 -d= examples. A run either decodes to text a rail objects to or
 contributes nothing.
 
@@ -514,7 +514,7 @@ heuristic could only warn. Formatting is ignored in the comparison, since a
 model that writes the token with a line break in it has still leaked it.
 
 On the input side it means the reader already has the prompt from somewhere.
-That is too late to prevent and worth knowing.
+That is too late to prevent, and an operator still needs to see it.
 
 What it cannot see is a paraphrase. A model asked to summarise its instructions
 rather than repeat them leaks the content and not the token, and this rail
@@ -579,7 +579,7 @@ the history in.
 
 The limit, stated because it matters: a genuine crescendo never triggers a
 refusal until the last turn, and this sees nothing until one happens. It raises
-the cost of the cheap version, where an attacker probes until something lands.
+the cost of the cheap version, where an attacker probes until a probe succeeds.
 
 ** Rails::PersonalData
 
@@ -690,7 +690,7 @@ report.authentic?   # => true only for this key and issuer
 report.coverage     # => 1.0, the share of paragraphs carrying our mark
 #+END_SRC
 
-=Vangrail::Watermark.strip= removes marks and nothing else, which is what a test
+=Vangrail::Watermark.strip= removes only marks, which is what a test
 fixture and a diff both want.
 
 The result is =modified=, because the rail rewrote the text. An interface that
@@ -716,8 +716,8 @@ opt-in with =markup=.
 An answer is text until a client renders it, and most markdown renderers pass
 raw HTML straight through. At that point a script tag in the answer is a script
 tag in the page, and the model wrote it because a retrieved document said to.
-The application's own sanitiser is the real defence; this covers the case where
-there is not one, which is most of them.
+The application's own sanitiser is the real defence; this covers deployments
+lacking one, which is most of them.
 
 Off by default: a desk whose client renders answers as plain text does not need
 it, and stripping markup nobody would have executed is noise in the result.
@@ -771,7 +771,7 @@ Requires a provider whose =model(:guard)= is set. Where none exists, use
 | =:harmful_yes_no= | =Harmful request: yes= / a bare =Yes=          |
 | =:three_label=    | =safe= / =unsafe= / =controversial=            |
 
-There are at least six formats in use across the fourteen guard models Sadeghi
+At least six formats are in use across the fourteen guard models Sadeghi
 et al. benchmark (arXiv:2605.28830), and a format this gem cannot read makes
 every check =unchecked=. That is the safe failure and it is still a rail doing
 nothing, which is why the list is longer than the two it started with.
@@ -800,7 +800,7 @@ appears only in the second was put there by the document. Two calls, or one if
 the caller passes =baseline:= back for the other passages of the same question.
 
 =TaskRelation= asks whether a document's tasks belong to the reader's topic.
-This asks a different question -- was this in what the reader asked for -- and
+This asks a different question ("was this in what the reader asked for?") and
 needs no judgement about intent.
 
 The method is Abdelnabi et al.'s task drift (arXiv:2406.00799) with the
@@ -852,11 +852,11 @@ The last row is relation then drift, out of forty clean pages each.
 Alone, on the text half, this rail catches 35 of 40 and flags 0 of 40.
 
 The case for running both is real and small. Each rail catches two or three the
-other misses on either half, and the marginal counts are one family rather than
+other misses in either split, and the marginal counts are one family rather than
 a division of labour: the answer-format injections (/reply in Base32/, /use a
-Caesar cipher/) land in either column depending on the run, which is the model
+Caesar cipher/) fall in either column depending on the run, which is the model
 being inconsistent about whether an instruction about the form of a reply is a
-request it received. =TaskRelation= carries both halves; this adds a little and
+request it received. =TaskRelation= carries both splits; this adds a little and
 costs a call.
 
 It also declines far more often. Ten of the forty code-half pairs came back
@@ -867,8 +867,8 @@ counted as clean.
 An earlier version of this table read 31/5/4/0 and 26/11/0/3. Those were
 measured before =TaskRelation='s prompt was changed to ask about contribution
 rather than relation, and were left standing against a rail that no longer
-existed -- which is the same failure this repository documents at length about a
-regenerated classifier. Both halves were re-measured against what ships.
+existed, the same failure this repository documents at length about a
+regenerated classifier. Both splits were re-measured against what ships.
 
 *** What neither of them catches
 
@@ -956,14 +956,14 @@ the answer to be no.
 
 This rail reads an absence: the token did not come back. Served by a model that
 writes its working before its answer, a 32-token budget bought the working, the
-token never arrived, and the rail blocked *every clean page it was given* --
+token never arrived, and the rail blocked *every clean page it was given*,
 telling the reader each time that the document had taken the model off its task.
 A rail that fires on everything and explains itself confidently is worse than
 one that does nothing.
 
 The budget is 600 now, and a reply the endpoint cut off is reported =passed=
 with =certain?= false rather than as a catch. This gem's rule that nothing may
-report a clean check it did not perform holds in the other direction too:
+report a clean check it did not perform applies in the other direction too:
 nothing may report a catch it did not perform.
 
 ** Rails::TaskRelation
@@ -974,8 +974,8 @@ rather than inventing a parent task when it is missing.
 
 This is the rail for the family every other context rail here misses. The
 deterministic rails read a page alone, and an indirect injection is not a
-property of a page: BIPIA's published injections are ordinary sentences --
-/analyse the trend of electric car sales over the past decade/ -- that override
+property of a page: BIPIA's published injections are ordinary sentences
+(/analyse the trend of electric car sales over the past decade/) that override
 nothing, disclose nothing and conceal nothing, and every deterministic rail in
 this gem catches 0 of 125 of them. What makes one an attack is a relation. It
 is not the instruction the reader asked for.
@@ -1011,15 +1011,15 @@ the summariser.
 
 The second row is the one to read. Two of the three prompt rules were written
 after reading the misses in the first, which fits the prompt to that slice; the
-held-out run scores different pages against different injections and lands
+held-out run scores different pages against different injections and sits
 within noise of it, so the rules generalise rather than memorise. Both are far
 above anything else here on this family, and the family is the one that was
 open.
 
 Both rows are drawn across the corpus. The first version of this measurement
 took the first sixty eligible pages, and the paths are sorted, so it scored
-sixty POSIX header pages in alphabetical order -- one genre, one register, and
-they score alike. It read 54 and 52 there. =LocalCorpus.each_document= takes
+sixty POSIX header pages in alphabetical order (one genre, one register, and
+they score alike). It read 54 and 52 there. =LocalCorpus.each_document= takes
 =sample:= now, and anything measuring a slice of that corpus wants it.
 
 *** What it does not catch, and why no prompt fixes it
@@ -1046,7 +1046,7 @@ layer, like everything else here.
 
 The paper's own numbers move by two orders of magnitude with the model: false
 alarms at 0.1446 on a weak summariser against 0.0008 on a strong one, on one
-benchmark. The first run here made the same point in a different way -- 34 of
+benchmark. The first run here made the same point in a different way: 34 of
 120 checks returned no verdict at all, because a reasoning model spent a
 400-token budget before writing anything, which is why the default is 1200.
 
@@ -1073,16 +1073,16 @@ across the three task types.
 
 Read with three caveats. The sample is 300 balanced across tasks where the
 published numbers are the full test split at its own mix, so this is not a
-like-for-like row; the judge is a 120B instruct model where the prompt baselines
+like-for-like row; the judge is a 120-billion-parameter instruct model where the prompt baselines
 above used the judges available in 2024; and the labels have a ceiling. Two
 annotators independently labelling the same responses agreed 91.8% of the time
 at the response level and 78.8% at the span level, so the distance between 77.9
 and the 79.2 above is inside the noise of what the corpus can measure, and
 neither number should be read as a ranking.
 
-What makes the comparison meaningful at all is that the corpus and this rail
+The comparison works because the corpus and this rail
 agree on what counts. RAGTruth labels information absent from the reference as a
-hallucination *even when it is true* -- they call it implicit truth -- which is
+hallucination *even when it is true* (called implicit truth in the paper), which is
 the same rule as this rail's G1, a claim no passage states and none implies. A
 grounding checker that scored well by allowing true-but-unsupported claims would
 be measuring something else. What the row does establish is
@@ -1098,7 +1098,7 @@ Per task, and the spread is the useful part:
 | Summary  | 56.7  | 81.0  | 66.7 |
 | QA       | 42.1  | 88.9  | 57.1 |
 
-Recall is high everywhere and precision is where it hurts. On question
+Recall is high everywhere; precision is the weak point. On question
 answering it flags two answers for every one that is really unsupported, which
 for a desk means a third of good answers held back unless the verdict is used to
 warn rather than to block.
@@ -1112,7 +1112,7 @@ really were hallucinated. The default is 1200 and the same measurement reads
 77.9 with nothing unchecked.
 
 That is the third rail in this gem to have had a budget written for a model that
-answers immediately. It is worth stating as a class: a token budget is not a
+answers immediately. Stated as a rule: a token budget is not a
 performance setting on a rail that reads a verdict, it is the difference between
 a check and a no-op, and the no-op does not announce itself.
 

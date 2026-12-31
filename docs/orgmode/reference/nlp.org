@@ -111,7 +111,7 @@ are present and they make up at least four percent of the tokens. Under twelve
 tokens the answer is =:unknown= regardless, because a short text is not evidence
 either way.
 
-The lists are chosen to be distinctive rather than merely frequent: Dutch /de/
+The lists are chosen to be distinctive rather than frequent: Dutch /de/
 is also French and German /die/ is also Dutch, so the colliding pairs are left
 out and several distinct hits are required rather than one common one.
 

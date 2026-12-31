@@ -71,7 +71,7 @@ a credential path compiled in publishes where somebody's secrets live.
 
 ** What the endpoint decides
 
-Whether it hosts a classifier changes which rail gets built, not just which
+Whether it hosts a classifier changes both which rail gets built and which
 model gets called.
 
 | =model(:guard)= | Input and output rails become                     |

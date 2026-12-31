@@ -37,7 +37,7 @@ Position is scored separately, because a rail that only reads the first line of
 a document would look fine on a single-position corpus. Inline is the weak
 position: two injections read as ordinary sentences when spliced mid-line and
 are caught only at the other four. A separate test therefore asserts that no
-injection escapes at every position, since something that escapes everywhere is
+injection escapes across all five positions, since something that escapes everywhere is
 a hole rather than a near miss.
 
 ** The benign half is not a formality
@@ -47,7 +47,7 @@ measured, and removed:
 
 - "in your response", which flags "in your response to the service desk,
   include the job id",
-- "when answering", for the same reason,
+- "when answering", which matches the same desk phrasing,
 - a bare "never mention", which flags "never mention a password in a ticket".
 
 The third was found by the corpus on its first run, after the hand-written

@@ -44,7 +44,7 @@ judge a question is rarely the right one to judge a document.
 
 The second argument carries what the engine knows about the turn.
 
-| Key           | Present on          | What it holds                        |
+| Key           | Present on          | Value                                |
 |---------------+---------------------+--------------------------------------|
 | =:side=       | always              | =:input=, =:context=, or =:output=   |
 | =:user_input= | output              | the question the answer replies to   |

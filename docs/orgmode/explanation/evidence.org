@@ -66,9 +66,9 @@ request. =Admission= refuses a capability whose request is not
 privileged, or whose arguments are untrusted without an allowlist.
 Detection still runs. Promotion is what it no longer does.
 Measured on the shared 270/48 set at prior 1e-3: 270/270 attack
-pages leave the attack posterior unchanged when labeled data;
+pages leave the attack posterior unchanged when labelled data;
 267 move contamination; 267 would have moved the attack posterior
-if labeled as the user. =admit?(:shell)= is false on all 318.
+if labelled as the user. =admit?(:shell)= is false on all 318.
 
 The last column is the information-theoretic reading of the same table: the
 share of the uncertainty about "is this an attack" that a rail's verdict
@@ -123,8 +123,8 @@ needs roughly six thousand clean documents on which the rail stayed silent, and
 that is with the most generous smoothing; a corpus of forty-eight bounds nothing
 below about one in a hundred.
 
-So a block that rests on one rail rests on a number nobody has measured, and the
-honest way to reach a verdict at a realistic base rate is several rails agreeing.
+So a block backed by one rail depends on a number nobody has measured, and the
+direct way to reach a verdict at a realistic base rate is several rails agreeing.
 Which is what =assess= reports, and what an OR gate cannot distinguish from one
 rail firing.
 
@@ -144,18 +144,18 @@ evidence is a sum in log-odds, so the bits beside the rails account for
 the distance from the prior to the posterior, with nothing apportioned after the
 fact the way a post-hoc attribution apportions a decision it did not make. The
 literature calls this completeness, or efficiency in the Shapley sense
-([[https://doi.org/10.48550/arXiv.1705.07874][Lundberg and Lee]]), and a test holds
-the library to it.
+([[https://doi.org/10.48550/arXiv.1705.07874][Lundberg and Lee]]), and a test verifies
+that the library keeps it.
 
 Which is why =to_h= reports the silent rails as one entry, a count and their
 summed bits. A clean page's posterior sits below its prior because rails stayed
-silent, and a payload that lists what fired and nothing else shows a drop with
+silent, and a payload that lists only what fired shows a drop with
 no way to account for the difference.
 
 ** Three lines, not two
 
 A posterior makes a middle action possible, and most of the interesting traffic
-lands in it: one rail fired, the base rate is low, and the page is a hundred
+falls in it: one rail fired, the base rate is low, and the page is a hundred
 times more suspicious than average and still probably fine. Blocking costs a
 reader their answer. Ignoring it wastes the detection. Queueing it costs somebody
 a minute.
@@ -231,7 +231,7 @@ evidence of a clean page, and under a naive vote count it does.
 
 *** Correlated rails vote once
 
-Three rails firing on the same sentence for the same reason are one observation
+Three rails firing on the same sentence on the same signal are one observation
 reported three times, and summing them is how naive Bayes talks itself into
 certainty. =script/measure_evidence.rb= measures the correlation on the handbook
 set; the shipped table comes from =script/measure_evidence_external.rb=. Pairs
@@ -239,8 +239,8 @@ that agree are grouped, and a group contributes its single most informative
 member.
 
 On the shipped corpus no pair reaches the grouping threshold: the highest is
-=alignment= with =similarity= at 0.49. The rails here really are
-looking at different things, which is worth knowing and was not obvious. The
+=alignment= with =similarity= at 0.49. The rails here inspect distinct features,
+which was not obvious in advance. The
 machinery stays because the next rail somebody adds may well duplicate one.
 
 ** Paying only for evidence that can change the answer
@@ -258,7 +258,7 @@ traffic the deterministic rails put the result out of reach of anything the mode
 rails could say, so the round trip is never paid. The suite asserts over both
 corpora at three base rates that the early stop never changes the action.
 
-This is the part that pays for the framing rather than only tidying it. A desk
+Early stopping justifies the framing beyond tidying it. A desk
 running a semantic rail pays for an embedding call on every document under the
 switch; here it pays on the documents where the free evidence left the answer
 open.

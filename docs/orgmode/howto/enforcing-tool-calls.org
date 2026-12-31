@@ -55,7 +55,7 @@ argument name, a value from an undeclared origin, another sink, another
 conversation ID, or a request without the =cite= capability is denied before
 the handler runs.
 
-** Constrain arguments, not only tool names
+** Constrain arguments and tool names
 
 =arguments:= is an exact schema. Each value may be:
 
@@ -103,7 +103,7 @@ permit dispatch. Deny wins at every layer.
 
 =plan.audit.events= includes the call attempt, authorization, confirmation,
 transaction phase, and handler outcome. Values are represented through the
-audit serializer rather than by asking a provider or model to summarize them.
+audit serializer rather than by asking a provider or model for a summary.
 An allowed handler invocation always has a matching allowed authorization.
 
 ** See also

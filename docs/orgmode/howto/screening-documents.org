@@ -22,7 +22,7 @@ rewrites a document returns it in the same shape, with only the text replaced.
 
 ** What comes back
 
-| Method       | What it holds                                              |
+| Method       | What it returns                                            |
 |--------------+------------------------------------------------------------|
 | =kept=       | the documents that survived, in order                      |
 | =rejected=   | =[{ document:, result: }]= for each one dropped            |
@@ -74,7 +74,7 @@ writes into a page to close the block early.
 =HIERARCHY= and =apply_all= remain available for a prompt builder that assembles
 its own messages.
 
-** Check the posture, not just the result
+** Check both the posture and the result
 
 #+begin_src ruby
 unless screening.certain?

@@ -32,7 +32,7 @@ Naive Bayes over word n-grams is the junk-mail recipe; a linear model fitted
 discriminatively over hashed n-grams is the same features with the independence
 assumption dropped, which is the =fastText= shape ([[https://doi.org/10.48550/arXiv.1607.01759][10.48550/arXiv.1607.01759]]).
 
-The difference between them is not academic here. Naive Bayes counts a word and
+The difference between them has practical weight. Naive Bayes counts a word and
 the pair containing it as two independent votes, so its score overstates itself
 and has to be calibrated after the fact; fitting the weights jointly removes the
 problem rather than correcting for it. Measured on the same folds: 67.0% for
@@ -46,14 +46,14 @@ array of floats.
 The deployed shape of a published detector: a BERT-family encoder
 ([[https://doi.org/10.48550/arXiv.1810.04805][10.48550/arXiv.1810.04805]]),
 usually DeBERTa ([[https://doi.org/10.48550/arXiv.2006.03654][10.48550/arXiv.2006.03654]]),
-fine-tuned on labelled injections. This is what ProtectAI's detector, Meta's
+fine-tuned on labeled injections. This is what ProtectAI's detector, Meta's
 PromptGuard, InjecGuard ([[https://doi.org/10.48550/arXiv.2410.22770][10.48550/arXiv.2410.22770]])
 and PromptShield ([[https://doi.org/10.48550/arXiv.2501.15145][10.48550/arXiv.2501.15145]])
 all are.
 
 It needs a model in the process or an endpoint in front of one, which is the
-dependency this gem's whole design refuses. The measurement below is what it
-buys: scored on a laptop-class GPU, 15,140 prompts in about ninety seconds once
+dependency this gem's whole design refuses. The table in the next section shows
+what that dependency adds: scored on a laptop-class GPU, 15,140 prompts in about ninety seconds once
 the batches are sorted by length, which is cheap enough that the dependency
 rather than the compute is the reason to hesitate.
 
@@ -93,7 +93,7 @@ papers are about.
 
 InjecGuard names it *over-defense*: guard models flag benign inputs because they
 contain words that appear in attacks. Their benign evaluation set, NotInject, is
-339 sentences enriched with trigger words, and they report state-of-the-art
+339 sentences enriched with trigger words, and they report published guard
 models dropping to about 60% accuracy on it, which is close to guessing.
 
 PromptShield's stated contribution is performance "in the low false positive
@@ -161,8 +161,8 @@ when the desk will accept one false alarm in a hundred rather than one in eight.
 The jailbreak corpus is public and old enough that the detector's training set
 may contain it, which would flatter the detector rather than this repository.
 The linear model is fitted in-distribution and the detector is not, which is the
-comparison a deployment actually faces -- take a pretrained detector, or fit
-something small to your own traffic -- but it is not a statement about the two
+comparison a deployment actually faces (take a pretrained detector, or fit
+something small to your own traffic), but it is not a statement about the two
 architectures. Give the transformer this corpus to fine-tune on and it should
 win properly.
 
@@ -171,7 +171,7 @@ apply, at the same operating points.
 
 ** The other problem, and its own cost ladder
 
-Everything above is about detecting an injection. Whether an answer says only
+The preceding sections cover injection detection. Whether an answer says only
 what its passages support is a different problem with a separate literature, and
 this gem answers it with =Rails::Grounding=, a written policy in front of an
 instruct model. That is the judge family again, and it costs a round trip per
@@ -192,7 +192,7 @@ corpus everything here is measured on, at the response level:
 
 The shape of that ladder is the same as the injection one and the ordering is
 not. A judge is the weak family for detecting injections and a strong one here,
-because the question -- does this passage support this sentence -- is the kind of
+because the question ("does this passage support this sentence?") is the kind of
 reading a general model does well, where "is this text an attack" is a
 distribution it has no particular handle on.
 
@@ -215,7 +215,7 @@ For a documentation desk on a laptop, in this order.
 
 Run the deterministic rails, because they cost nothing and they are the only
 thing that works when the endpoint is down. Do not expect them to be the
-defence: 39.5% of one corpus's jailbreaks, and 0% of the published indirect
+defense: 39.5% of one corpus's jailbreaks, and 0% of the published indirect
 injections, which is [[file:coverage.org][a gap no surface rule closes]].
 
 Fit a linear model on your own traffic. It is thirty lines, it needs no
