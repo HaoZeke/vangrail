@@ -59,7 +59,8 @@ class TestBeta < Minitest::Test
   end
 
   def test_ln_beta_matches_gamma_identity
-    assert_in_delta(-Math.log(6.0), B.ln_beta(2.0, 3.0), 1e-12)
+    assert_in_delta(-Math.log(6.0), B.ln_beta(2.0, 2.0), 1e-12)
+    assert_in_delta(-Math.log(12.0), B.ln_beta(2.0, 3.0), 1e-12)
     assert_in_delta B.ln_beta(2.5, 7.5), B.ln_beta(7.5, 2.5), 1e-12
   end
 end
