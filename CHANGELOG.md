@@ -9,8 +9,17 @@ below `Unreleased` is written by hand until it is released.
 
 ## Unreleased
 
+- - -
+## v0.5.0 - 2026-12-31
+
+### Added
+
+- Route native `vangrail_native` dot products, cosine similarity, beta functions, and normal quantiles through certified `rgsafemath-core` 0.25.0 kernels.
+
 ### Fixed
 
+- Native cosine scoring prescales extreme vector norms before calling `fused_norm_dot`, keeping large magnitudes finite.
+- Assert exact rational values `B(2, 3) = 1/12` and `B(2, 2) = 1/6` in `TestBeta`.
 - The API manual counts one visit when YARD opens its sidebar. Opening
   the class list in a separate tab still counts a visit to that page.
 - The API site includes the offline input tutorial and both images.
