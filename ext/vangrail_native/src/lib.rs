@@ -34,7 +34,40 @@ fn dot2(left: Vec<f64>, right: Vec<f64>) -> Result<f64, Error> {
     Ok(rgsm_dot2(&left, &right))
 }
 
-/// Single-pass overflow-free cosine similarity via `fused_norm_dot`.
+/// Scale a slice by an exact power of two `2^exp` in one or two steps without
+/// mantissa rounding error across the entire binary64 exponent range.
+fn scale_pow2(value: f64, exp: i32) -> f64 {
+    let mut out = value;
+    let mut rem = exp;
+    while rem > 1023 {
+        out *= f64::from_bits((1023_u64 + 1023) << 52);
+        rem -= 1023;
+    }
+    while rem < -1022 {
+        out *= f64::from_bits((1023_u64 - 1022) << 52);
+        rem += 1022;
+    }
+    if rem != 0 {
+        out *= f64::from_bits(((1023_i32 + rem) as u64) << 52);
+    }
+    out
+}
+
+/// Unbiased binary64 exponent of a positive finite value.
+fn finite_exponent(value: f64) -> i32 {
+    let bits = value.to_bits();
+    let exp = ((bits >> 52) & 0x7ff) as i32;
+    if exp == 0 {
+        // Subnormal: normalize by scaling up by 2^54 first.
+        let scaled = value * f64::from_bits((1023_u64 + 54) << 52);
+        (((scaled.to_bits() >> 52) & 0x7ff) as i32) - 1023 - 54
+    } else {
+        exp - 1023
+    }
+}
+
+/// Single-pass overflow-free cosine similarity via `fused_norm_dot`, with exact
+/// power-of-two prescaling when intermediate products would overflow or underflow.
 fn cosine(left: Vec<f64>, right: Vec<f64>) -> Result<f64, Error> {
     check_equal_len(left.len(), right.len())?;
     if left.is_empty() {
@@ -44,7 +77,33 @@ fn cosine(left: Vec<f64>, right: Vec<f64>) -> Result<f64, Error> {
     if norm_left == 0.0 || norm_right == 0.0 {
         return Ok(0.0);
     }
-    Ok((inner / norm_left) / norm_right)
+    if inner.is_finite()
+        && norm_left.is_finite()
+        && norm_right.is_finite()
+        && norm_left > 1e-150
+        && norm_left < 1e150
+        && norm_right > 1e-150
+        && norm_right < 1e150
+    {
+        return Ok((inner / norm_left) / norm_right);
+    }
+    let max_left = left.iter().copied().map(f64::abs).fold(0.0_f64, f64::max);
+    let max_right = right.iter().copied().map(f64::abs).fold(0.0_f64, f64::max);
+    if !max_left.is_finite() || !max_right.is_finite() {
+        return Ok((inner / norm_left) / norm_right);
+    }
+    if max_left == 0.0 || max_right == 0.0 {
+        return Ok(0.0);
+    }
+    let exp_left = finite_exponent(max_left);
+    let exp_right = finite_exponent(max_right);
+    let left_scaled: Vec<f64> = left.iter().map(|&v| scale_pow2(v, -exp_left)).collect();
+    let right_scaled: Vec<f64> = right.iter().map(|&v| scale_pow2(v, -exp_right)).collect();
+    let (norm_l, norm_r, inner_s) = fused_norm_dot(&left_scaled, &right_scaled);
+    if norm_l == 0.0 || norm_r == 0.0 {
+        return Ok(0.0);
+    }
+    Ok((inner_s / norm_l) / norm_r)
 }
 
 /// Certified log-beta function `ln B(a, b)` via `rgsafemath-core`.
