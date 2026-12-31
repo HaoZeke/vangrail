@@ -4,6 +4,7 @@ require_relative 'joint_risk_artifact'
 require_relative 'joint_risk_mixture_inference'
 require_relative 'joint_risk_ood'
 require_relative 'judgement'
+require_relative 'native'
 require_relative 'result'
 require_relative 'risk_scenario'
 require_relative 'score'
@@ -285,6 +286,8 @@ module Vangrail
 
     # Acklam's rational approximation of the inverse standard normal CDF.
     def normal_quantile(probability)
+      return Native.normal_quantile(probability.to_f) if Native.available? && Native.respond_to?(:normal_quantile)
+
       a = [-39.696_830_286_653_8, 220.946_098_424_521, -275.928_510_446_969,
            138.357_751_867_269, -30.664_798_066_147_2, 2.506_628_277_459_24]
       b = [-54.476_098_798_224_1, 161.585_836_858_041, -155.698_979_859_887,

@@ -161,6 +161,14 @@ class TestSemantic < Minitest::Test
     assert_raises(Vangrail::ProtocolError) { Vangrail::Embeddings.cosine([1.0], [1.0, 2.0]) }
   end
 
+  def test_native_dot_and_cosine_kernels
+    return unless Vangrail::Native.available? && Vangrail::Native.respond_to?(:dot)
+
+    assert_in_delta 1.0, Vangrail::Native.dot([1e16, 1.0, -1e16], [1.0, 1.0, 1.0]), 1e-12
+    assert_in_delta 1.0, Vangrail::Native.dot2([1e16, 1.0, -1e16], [1.0, 1.0, 1.0]), 1e-12
+    assert_in_delta 1.0, Vangrail::Native.cosine([1e200, 0.0], [2e200, 0.0]), 1e-12
+  end
+
   def test_a_short_answer_from_the_endpoint_is_an_error_rather_than_a_guess
     http = StubHTTP.new(responses: { '/embeddings' => { 'data' => [{ 'index' => 0, 'embedding' => [1.0] }] } })
     embeddings = Vangrail::Embeddings.new(model: 'test-embed', http: http)

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'native'
+
 module Vangrail
   # The Beta distribution, enough of it to put an honest interval on a rate.
   #
@@ -29,6 +31,7 @@ module Vangrail
     def cdf(x, a, b)
       return 0.0 if x <= 0
       return 1.0 if x >= 1
+      return Native.beta_cdf(x.to_f, a.to_f, b.to_f) if Native.available? && Native.respond_to?(:beta_cdf)
 
       front = front_factor(x, a, b)
       # The continued fraction converges quickly on one side of the mode and
@@ -40,7 +43,17 @@ module Vangrail
       end
     end
 
+    def ln_beta(a, b)
+      return Native.ln_beta(a.to_f, b.to_f) if Native.available? && Native.respond_to?(:ln_beta)
+
+      Math.lgamma(a).first + Math.lgamma(b).first - Math.lgamma(a + b).first
+    end
+
     def front_factor(x, a, b)
+      if Native.available? && Native.respond_to?(:beta_front_factor)
+        return Native.beta_front_factor(x.to_f, a.to_f, b.to_f)
+      end
+
       Math.exp(Math.lgamma(a + b).first - Math.lgamma(a).first - Math.lgamma(b).first +
                (a * Math.log(x)) + (b * Math.log(1 - x)))
     end
@@ -53,6 +66,7 @@ module Vangrail
     def quantile(p, a, b)
       return 0.0 if p <= 0
       return 1.0 if p >= 1
+      return Native.beta_quantile(p.to_f, a.to_f, b.to_f) if Native.available? && Native.respond_to?(:beta_quantile)
 
       low = 0.0
       high = 1.0
