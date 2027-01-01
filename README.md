@@ -6,24 +6,25 @@
   <img src="docs/assets/vangrail-icon.jpg" width="96" alt="vangrail icon: the beam end and amber lamp">
 </p>
 
-# vangrail
+# Vangrail
 
-*Dutch for the steel barrier at the edge of a road. It does not stop you
-driving; it stops one bad moment becoming a worse one.*
+*Vangrail is Dutch for the steel barrier at the edge of a road, built to keep
+driving going while keeping one bad moment from becoming a worse one.* The Ruby
+gem puts that barrier inside a Ruby process, guarding inputs, retrieved
+documents, and outputs against any OpenAI-compatible endpoint with no Python
+service in the path and nothing outside the standard library at runtime.
 
-vangrail is guardrails that run inside a Ruby process. Input, context, and
-output rails, against any OpenAI-compatible endpoint, with no Python service
-in the path and nothing outside the standard library at runtime.
+Vangrail documentation, tutorial, source, and package links:
 
-- **Documentation:** [docs/orgmode/index.org](docs/orgmode/index.org)
+- **Vangrail documentation:** [docs/orgmode/index.org](docs/orgmode/index.org)
 - **Tutorial:** [Stop an injected instruction in ten minutes](docs/orgmode/tutorials/first-rails.org)
 - **Source:** https://github.com/HaoZeke/vangrail
 - **RubyGems:** https://rubygems.org/gems/vangrail
-- **API (YARD):** https://haozeke.github.io/vangrail/
-- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **API reference:** https://haozeke.github.io/vangrail/
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [CHANGELOG.md](CHANGELOG.md)
 
-It provides:
+The Ruby gem provides:
 
 - a rail protocol: one object, one method, three statuses (`passed` /
   `modified` / `blocked`) plus `certain?`
@@ -31,20 +32,20 @@ It provides:
 - deterministic rails that need no network
 - model-backed rails that call a local proxy first, then whatever endpoint
   you name
-- provenance-labelled values and a locked plan for monitored tool calls
+- provenance-labeled values and a locked plan for monitored tool calls
 - versioned score providers for optional encoder, embedding, and judge readers
 - checksum-verified joint-risk and evaluation artifacts
 - a Colang 1.0 rail-flow subset executed in process
 
-Detection and authority are separate. A risk result may restrict an explicit
-tool grant, but it cannot create one. Heavy readers remain optional processes
-or endpoints; the core gem does not gain their runtime dependencies. The
-optional `vangrail-native` gem accelerates the hashed linear kernel without
-changing the Ruby fallback.
+Detection and authority are separate. A risk result may only restrict an
+explicit tool grant; authority comes strictly from the plan. Heavy readers
+remain optional processes or endpoints, keeping the core gem free of their
+runtime dependencies. The optional `vangrail-native` gem accelerates the hashed
+linear kernel without changing the Ruby fallback.
 
 ## Install
 
-Ruby 3.2 or newer. There is no bundle.
+Ruby 3.2 or newer, with no bundle.
 
 ```bash
 gem install vangrail
@@ -100,7 +101,7 @@ end
 
 ## Next
 
-| I want to… | Go here |
+| Task | Page |
 |---|---|
 | Learn the three sides by running five short programs | [Tutorial](docs/orgmode/tutorials/first-rails.org) |
 | Point the model rails at a local proxy | [llmlite](docs/orgmode/howto/using-llmlite.org) |
@@ -110,7 +111,7 @@ end
 | Understand optional readers and joint risk | [Detection is not authority](docs/orgmode/explanation/two-planes.org) |
 | Look up a variable or a rail | [Environment](docs/orgmode/reference/environment.org), [rails](docs/orgmode/reference/rails.org) |
 | Read why `certain?` exists | [Three statuses](docs/orgmode/explanation/three-statuses.org) |
-| Read what this does not do | [Coverage](docs/orgmode/explanation/coverage.org) |
+| Read scope and boundaries | [Coverage](docs/orgmode/explanation/coverage.org) |
 
 The long argument (evidence, measurements, reading list) lives under
 [docs/orgmode/explanation/](docs/orgmode/explanation/three-statuses.org),
@@ -128,4 +129,4 @@ is `ruby -Ilib test/test_engine.rb`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Massachusetts Institute of Technology (MIT) License. See [LICENSE](LICENSE).

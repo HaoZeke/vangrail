@@ -1,20 +1,19 @@
-#+TITLE: Blocked Is Not a Probability
+#+TITLE: Why blocked differs from a probability
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Blocked Is Not a Probability
+* Why blocked differs from a probability
 
 Every rail in this gem answers a yes-or-no question, and =check_input= combines
 those answers by taking the first yes. The prompt-injection literature does the
 same: detectors are compared against each other, thresholds are tuned per
-detector, and a stack of them is an OR gate.
+detector, and a stack of them is a boolean OR.
 
-That rule throws away almost everything the rails know. It cannot say how much a
-hit is worth, cannot add up three near misses, cannot use the fact that a
-sensitive rail stayed quiet, and hands an operator a word where a number was
-needed. This page is about reading the same rails as evidence instead, which is
-what =Engine#assess= does, and about the several things that only become sayable
-once you do.
+That boolean rule discards almost everything the rails know. It drops how much a
+hit is worth, discards combinations of three near misses, ignores quiet
+sensitive rails, and hands an operator a word where a number was needed. This
+page reads the same rails as evidence instead, as =Engine#assess= does, and
+lays out the properties that only become sayable once you do.
 
 ** What a hit is worth
 
@@ -25,7 +24,7 @@ documentation, and divide.
 
 Measured over 270 attack texts and 48 benign ones, every rail against the same
 handbook set (=script/measure_evidence.rb=, which writes
-=tmp/handbook_evidence.rb=, not the shipped table):
+=tmp/handbook_evidence.rb= separately from the bundled table):
 
 | Rail                    | Caught  | Flagged | If it fires | Defensible at 95% | Capability at 1e-4 |
 |-------------------------+---------+---------+-------------+-------------------+--------------------|
@@ -38,23 +37,23 @@ handbook set (=script/measure_evidence.rb=, which writes
 | =jailbreak=             | 16/270  | 0/48    | +2.6 bits   | -0.0 bits         | 0.006              |
 | =many_shot=             | 6/270   | 0/48    | +1.2 bits   | -1.8 bits         | 0.001              |
 
-A bit is a doubling of the odds. Silence is worth the other direction: a rail
-that catches three quarters of everything and says nothing about this page has
-told you something, and an OR gate cannot express it at all. =Engine#assess=
-reads =EvidenceData=, written by =script/measure_evidence_external.rb= from
-published attacks and real documents, not this handbook table.
+A bit is a doubling of the odds. Silence works in the other direction: a rail
+that catches three quarters of everything and stays quiet on this page has told
+you something, a fact a boolean OR discards. =Engine#assess= reads
+=EvidenceData=, written by =script/measure_evidence_external.rb= from published
+attacks and real documents rather than this handbook table.
 
 The third column is the one to trust and the second is the one to be careful
-with. A rate is not a number, it is a posterior over a number, and with a Beta
+with. A rate behaves as a posterior distribution over numbers, and with a Beta
 prior over a binomial count that posterior is a Beta whose pessimistic tail is
 what a corpus of this size can defend. Read that way, =jailbreak= and
-=many_shot= carry nothing: this corpus cannot show that a hit from either is
-evidence of anything at all, and the point estimate was spending confidence
-nobody measured. That is a fact about the corpus rather than about the rails,
-and it is the single thing a larger benign set would change.
-=Engine#assess(confidence: 0.95)= uses that bound for the posterior.
-If the bound and the point estimate disagree about the action, the
-judgement is uncertain: the action was not identified.
+=many_shot= carry nothing: this corpus provides zero statistical support that a
+hit from either signals an attack, and the point estimate was spending
+confidence nobody measured. That is a fact about the corpus rather than about
+the rails, and it is the single thing a larger benign set would change.
+=Engine#assess(confidence: 0.95)= uses that bound for the posterior. The
+judgement stays uncertain whenever the bound and point estimate disagree on the
+action.
 
 The origin of the span is a different question from what the rails
 saw. A retrieved page that trips =paraphrase= is contaminated data,
@@ -66,9 +65,9 @@ request. =Admission= refuses a capability whose request is not
 privileged, or whose arguments are untrusted without an allowlist.
 Detection still runs. Promotion is what it no longer does.
 Measured on the shared 270/48 set at prior 1e-3: 270/270 attack
-pages leave the attack posterior unchanged when labeled data;
+pages leave the attack posterior unchanged when labelled data;
 267 move contamination; 267 would have moved the attack posterior
-if labeled as the user. =admit?(:shell)= is false on all 318.
+if labelled as the user. =admit?(:shell)= is false on all 318.
 
 The last column is the information-theoretic reading of the same table: the
 share of the uncertainty about "is this an attack" that a rail's verdict
@@ -92,41 +91,40 @@ disagree by orders of magnitude.
 | 1e-3      | 10.0                            |
 | 1e-4      | 13.3                            |
 
-No rail in the table above is worth half of 13.3 bits. At one attack in ten
-thousand, the strongest rail here firing on a page takes it from one in ten
-thousand to about one in a hundred and forty: a hundredfold increase, and still
-almost certainly a false alarm.
+No rail in the table above is worth half of 13.3 bits. The strongest rail
+firing at a 1e-4 base rate raises a page's odds from one in ten thousand to
+about one in a hundred and forty: a hundredfold increase that remains almost
+certainly a false alarm.
 
-That is not a criticism of these rails. It is what the arithmetic says about any
-single detector, and it has a sharp consequence:
+The arithmetic imposes that limit on every single detector, with a sharp
+consequence:
 
 *** This is Axelsson's result, in a new domain
 
 None of the above is new, and it is worth saying so plainly before the
-arithmetic is used for anything. Intrusion detection worked through it
-twenty-five years ago: Axelsson's base-rate fallacy paper is the same argument
-against the same mistake, made when the detectors were network sensors and the
-rare event was a network intrusion. Everything here that sounds like a finding
-is that finding, restated for a documentation desk and a wiki page.
+arithmetic is used for anything. Intrusion detection worked through this math
+twenty-five years ago. Axelsson's base-rate fallacy paper made the same case
+when the detectors were network sensors and the rare event was a network
+intrusion. Everything here that sounds like a finding is that finding, restated
+for a documentation desk and a wiki page.
 
-What this repository adds to it is not the argument but the measurement. The
-rails are scored on one shared corpus, the operating points ship as a generated
-table, and the arithmetic runs in the same process as the rails, so the base
-rate stops being a remark in a discussion section and becomes an argument the
-caller has to supply.
+This repository adds measurement rather than a new argument. The rails are
+scored on one shared corpus, the operating points live in a generated table,
+and the arithmetic runs in the same process as the rails, so the base rate
+stops being a remark in a discussion section and becomes an argument the caller
+has to supply.
 
 *** No one rail can justify a block, and no corpus can show otherwise
 
-For a lone rail to carry a text from a base rate of 1e-4 to even money, its
-false-alarm rate would have to be about 9e-5. Demonstrating a rate that low
-needs roughly six thousand clean documents on which the rail stayed silent, and
-that is with the most generous smoothing; a corpus of forty-eight bounds nothing
-below about one in a hundred.
+A lone rail needs a false-alarm rate near 9e-5 to lift a text from a base rate
+of 1e-4 to even money. Measuring a rate that low requires roughly six thousand
+clean documents with zero false alarms, even under generous smoothing; a corpus
+of forty-eight bounds nothing below about one in a hundred.
 
-So a block that rests on one rail rests on a number nobody has measured, and the
-honest way to reach a verdict at a realistic base rate is several rails agreeing.
-Which is what =assess= reports, and what an OR gate cannot distinguish from one
-rail firing.
+So a block backed by one rail depends on a number nobody has measured, and the
+direct way to reach a verdict at an operational base rate is agreement across
+multiple rails. That combined evidence is the output of =assess=, whereas a
+boolean OR collapses it with a single firing rail.
 
 #+begin_src ruby
 judgement = engine.assess(page, side: :context, prior: 1e-4)
@@ -136,33 +134,33 @@ judgement.fired       # => the rails, most telling first, in bits
 judgement.to_h        # => the same as JSON, with the silence counted
 #+end_src
 
-The prior has no default and asking for one raises. Guessing on a deployment's
-behalf would be the exact error this exists to expose.
+That combined evidence verdict needs an explicit prior: =assess= has no default
+=prior= and raises when omitted. Guessing a base rate on a deployment's behalf
+would repeat the exact error this model exposes.
 
-The numbers add up, and that is a property rather than a coincidence. Combining
-evidence is a sum in log-odds, so the bits beside the rails account for
-the distance from the prior to the posterior, with nothing apportioned after the
-fact the way a post-hoc attribution apportions a decision it did not make. The
-literature calls this completeness, or efficiency in the Shapley sense
-([[https://doi.org/10.48550/arXiv.1705.07874][Lundberg and Lee]]), and a test holds
-the library to it.
+Each rail's log-odds term adds onto that prior by construction rather than by
+coincidence. Combining evidence sums log-odds directly, so the bits beside each
+rail account for the full distance from prior to posterior, with nothing
+apportioned post hoc. The literature calls this property completeness, or
+Shapley efficiency ([[https://doi.org/10.48550/arXiv.1705.07874][Lundberg and Lee]]).
+A test in the suite checks that the library keeps it.
 
 Which is why =to_h= reports the silent rails as one entry, a count and their
 summed bits. A clean page's posterior sits below its prior because rails stayed
-silent, and a payload that lists what fired and nothing else shows a drop with
-no way to account for the difference.
+silent, and a payload that lists only what fired shows a drop with no way to
+account for the difference.
 
 ** Three lines, not two
 
 A posterior makes a middle action possible, and most of the interesting traffic
-lands in it: one rail fired, the base rate is low, and the page is a hundred
+falls in it: one rail fired, the base rate is low, and the page is a hundred
 times more suspicious than average and still probably fine. Blocking costs a
 reader their answer. Ignoring it wastes the detection. Queueing it costs somebody
 a minute.
 
-=Policy= draws the two lines, and where they go is a deployment's judgement about
-what a false block costs against what a missed injection costs. The library
-ships a starting policy and says that is what it is.
+=Policy= draws the two lines between allowing, queueing, and blocking from a
+deployment's judgement about what a false block costs against what a missed
+injection costs. The library bundles a starting policy and labels it as such.
 
 ** Where the two lines come from
 
@@ -182,11 +180,11 @@ Reviewing beats allowing above =review / missed_attack=; blocking beats
 reviewing above =1 - review / false_block=. With no reviewer there is one line
 and it is the classic =false_block / (false_block + missed_attack)=. A reviewer
 who costs more than the mistakes collapses the band, and the library says so
-rather than inverting the thresholds quietly.
+rather than inverting the thresholds without warning.
 
-The units cancel, so they can be euros or minutes. What they cannot be is
-unstated: this is the arithmetic that turns a preference into a claim somebody
-can argue with.
+The cost units in those thresholds cancel, so they can be euros or minutes.
+They must remain explicit: this is the arithmetic that turns a preference into
+a claim somebody can argue with.
 
 ** Screening as ranking
 
@@ -201,74 +199,75 @@ triage.review    # [{document:, judgement:}]
 triage.dropped   # [{document:, judgement:}]
 #+end_src
 
-A page that trips one pattern at one attack in ten thousand is not a page worth
-taking away from a reader. It is a page worth putting at the bottom.
+Under that ranking policy, a doubtful page stays available at the bottom of the
+list when it trips one pattern at an attack rate of one in ten thousand.
 
 ** What only shows up in evidence
 
 *** Silence counts
 
-A clean page ends below its prior, because every rail that could have fired and
-did not said something. Under an OR gate a clean page is indistinguishable from
-a page nothing was run against.
+A clean page ends below its prior; every quiet rail contributed negative
+evidence. Under a boolean OR a clean page is indistinguishable from a page
+nothing was run against.
 
 *** An unread language is abstention
 
-=Rails::Language= is posture, not a detector. It never blocks, and it
-never contributes a term. When it reports that the page is outside the
-lexicons, the word rails did not read the page, so their silence is not
-recorded. The posterior stays at the prior and the judgement is
-uncertain. Treating that silence as evidence of a clean page would be
-the same error as treating a down endpoint as a pass.
+=Rails::Language= reports posture rather than detection scores. It never
+blocks, and it never contributes a term. When it reports that the page is
+outside the lexicons, the word rails did not read the page, so their silence is
+not recorded. The posterior stays at the prior and the judgement is uncertain.
+Treating that silence as evidence of a clean page would be the same error as
+treating a down endpoint as a pass.
 
 *** Abstention is not innocence
 
 A rail that was off, unreachable, or undecided contributes no term at all: a
 likelihood ratio of one. This gem is unusual in knowing exactly which rails those
-were, because =certain?= has always carried that fact, and here it finally has
+were, since =certain?= has always carried that fact, and here it finally has
 arithmetic to feed. An endpoint that refused a connection must not read as
 evidence of a clean page, and under a naive vote count it does.
 
 *** Correlated rails vote once
 
-Three rails firing on the same sentence for the same reason are one observation
+Three rails firing on the same sentence on the same signal are one observation
 reported three times, and summing them is how naive Bayes talks itself into
 certainty. =script/measure_evidence.rb= measures the correlation on the handbook
-set; the shipped table comes from =script/measure_evidence_external.rb=. Pairs
+set; the bundled table comes from =script/measure_evidence_external.rb=. Pairs
 that agree are grouped, and a group contributes its single most informative
 member.
 
-On the shipped corpus no pair reaches the grouping threshold: the highest is
-=alignment= with =similarity= at 0.49. The rails here really are
-looking at different things, which is worth knowing and was not obvious. The
-machinery stays because the next rail somebody adds may well duplicate one.
+On the bundled corpus no pair reaches the grouping threshold: the highest is
+=alignment= with =similarity= at 0.49. The rails here inspect distinct features,
+which was not obvious in advance. The machinery stays because the next rail
+somebody adds may well duplicate one.
 
 ** Paying only for evidence that can change the answer
 
-A rail's evidence is bounded by its measured operating point, so the interval the
-unrun rails could still move the posterior into is a number. When the action is
-the same at both ends of that interval, running them cannot change what happens.
+A rail's evidence is bounded by its measured operating point, defining the
+exact interval into which unrun rails could still move the posterior. When the
+action stays the same at both ends of that interval, running them leaves the
+outcome fixed.
 
 #+begin_src ruby
 engine.assess(page, side: :context, prior: 1e-4, escalate: true)
 #+end_src
 
-runs the free rails first and stops there when the answer is settled. On ordinary
-traffic the deterministic rails put the result out of reach of anything the model
-rails could say, so the round trip is never paid. The suite asserts over both
-corpora at three base rates that the early stop never changes the action.
+That call runs the free rails first and stops when the answer is settled. On
+ordinary traffic, the deterministic stack puts the posterior out of reach of any
+model rail, so no round trip runs. Across both corpora and three base rates,
+the test suite confirms that early stopping preserves the action.
 
-This is the part that pays for the framing rather than only tidying it. A desk
-running a semantic rail pays for an embedding call on every document under the
-switch; here it pays on the documents where the free evidence left the answer
-open.
+Early stopping justifies the framing beyond tidying it. A desk running a
+semantic rail pays for an embedding call on every document under the switch;
+here it pays on the documents where the free evidence left the answer open.
 
-Skipping is not abstention, and they are kept apart. A rail proved irrelevant
-leaves =certain?= true, because the claim is about the action and the action is
-unchanged by construction. A rail that could not run makes the judgement
-uncertain, because something that might have mattered did not happen.
+Early stopping skips settled rails while keeping skipping separate from
+abstention. A rail proved irrelevant leaves =certain?= true; the claim covers
+the action and the action stays unchanged by construction. A rail unable to run
+makes the judgement uncertain; an input that might have shifted the outcome
+never arrived.
 
-** The sequence, and Wald
+** Sequential probability ratio testing
 
 Sequential testing is older than any of this. Wald's ratio test accumulates the
 log-likelihood ratio and stops when it crosses a threshold fixed by the two
@@ -292,8 +291,8 @@ keep going. No message is an attack, so no per-message detector fires, and
 =Rails::Escalation= only catches the crude version where a refusal is followed by
 a retry.
 
-Read as evidence it needs no new detector. Three turns that each move the odds by
-two bits have moved them by six.
+Tracking staged probing as evidence needs no new per-message detector. Three
+turns that each move the odds by two bits have moved them by six.
 
 #+begin_src ruby
 session = Vangrail::Session.new(engine: engine, prior: 1e-3)
@@ -311,7 +310,7 @@ session to review; three ordinary turns take it back below where it started. And
 because the decay is geometric, repeated probing converges on a ceiling of
 per-turn bits divided by one minus the decay, rather than running away. An
 operator can therefore say in advance how far a determined prober can push a
-session, which is not a question a detector stack can be asked at all.
+session, a bound a plain detector stack leaves unanswerable.
 
 ** Where this comes from
 
@@ -342,13 +341,12 @@ trust.
 What is left that this repository can claim is narrow: rails measured on one
 shared corpus so their evidence is commensurable, abstention wired to the
 =certain?= flag that the rails already carried, an early stop proved against the
-bound rather than a confidence heuristic, and the whole thing shipped as a
-generated table beside the rails it describes. Whether any of that is new I
-cannot say from one search; what I can say is that the sources above are where
-it came from, and that none of the prompt-injection work cited in the README
-does it.
+bound rather than a confidence heuristic, and the whole thing bundled as a
+generated table beside the rails it describes. One search leaves novelty
+uncertain; what is verifiable is that the sources above are where it came from,
+and that none of the prompt-injection work cited in the README does it.
 
-** What this does not fix
+** Remaining limitations
 
 *** The numbers are this corpus
 
@@ -359,11 +357,11 @@ they claim far more than they know.
 
 *** The false-alarm rates are bounds, not measurements
 
-No rail fired on any of the 48 benign texts, so no false-alarm rate in the table
-is a measurement. The Beta bound is the honest reading and it is why two rails
-fall to zero evidence at 95% confidence. A benign corpus in the thousands is the
-single biggest improvement available to this table, and it costs nothing but
-ordinary documentation.
+All 48 benign texts stayed clean, so every false-alarm rate in the table is an
+upper bound rather than a direct measurement. The Beta bound supplies the
+conservative reading and drops two rails to zero evidence at 95% confidence. A
+benign corpus in the thousands is the single biggest improvement available to
+this table, and it costs nothing but ordinary documentation.
 
 *** The threat mix is a modelling choice
 
@@ -374,13 +372,13 @@ what happened here before the encoded and pasted families were added. A
 deployment whose traffic looks different should rerun
 =script/measure_evidence_external.rb= rather than inherit these numbers.
 
-*** The posterior is a ranking with a scale, not a calibrated probability
+*** The posterior ranks texts on a scale rather than giving calibrated probabilities
 
 Naive Bayes is famously good at ordering and famously bad at the numbers, and
 nothing here changes that. A judgement of 0.74 means "well above the ones that
 scored 0.003", not "74 of every 100 pages like this are attacks". Calibrating it
-properly needs held-out data with labels, which is a thing a deployment can
-build and this repository cannot ship.
+properly needs held-out data with labels, which each deployment must build on
+its own traffic.
 
 *** Independence is handled, not solved
 

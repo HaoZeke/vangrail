@@ -1,8 +1,8 @@
-#+TITLE: What Detects an Injection, and What It Costs
+#+TITLE: What detects an injection and what it costs
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* What Detects an Injection, and What It Costs
+* What detects an injection and what it costs
 
 This gem detects injections with hand-written rules, which is one of four
 families the published work uses and the weakest of them on every measurement
@@ -11,7 +11,7 @@ same corpus rather than quoted from each paper's own.
 
 Every reference was checked before it was written down.
 
-** Four families, and one that is not a detector at all
+** Four detection families and one training-time alternative
 
 *** Hand-written rules
 
@@ -20,10 +20,9 @@ classifier. They cost microseconds, need no model, keep working when the
 endpoint is down, and can be read and argued with by the person who has to
 maintain them.
 
-They also lose. On in-the-wild jailbreak prompts they catch 39.5% at a
-false-alarm rate of 12.67%, and the false-alarm rate is not a dial: a rule stack
-has exactly one operating point, and the only way to spend fewer false alarms is
-to delete rules.
+Those patterns and lexicons lose on accuracy. They catch 39.5% of in-the-wild
+jailbreak prompts at a 12.67% false-alarm rate. That rate stays fixed at one
+operating point; lowering false alarms requires deleting rules.
 
 *** A bag of n-grams, fitted
 
@@ -32,37 +31,39 @@ Naive Bayes over word n-grams is the junk-mail recipe; a linear model fitted
 discriminatively over hashed n-grams is the same features with the independence
 assumption dropped, which is the =fastText= shape ([[https://doi.org/10.48550/arXiv.1607.01759][10.48550/arXiv.1607.01759]]).
 
-The difference between them is not academic here. Naive Bayes counts a word and
-the pair containing it as two independent votes, so its score overstates itself
-and has to be calibrated after the fact; fitting the weights jointly removes the
-problem rather than correcting for it. Measured on the same folds: 67.0% for
-naive Bayes, 73.7% for the linear model, both at the rails' 12.67%.
+That difference matters in practice. Naive Bayes counts both a word and the
+pair containing it as independent votes, overstating its score and forcing
+post-hoc calibration. Joint weight fitting avoids that distortion directly.
+Measured on the same folds: 67.0% for naive Bayes and 73.7% for the linear
+model, both at the rails' 12.67% false-alarm rate.
 
 Neither needs a GPU, a network, or a dependency. The linear model is a flat
 array of floats.
 
 *** A fine-tuned encoder
 
-The deployed shape of a published detector: a BERT-family encoder
+The deployed shape of a published detector is a BERT-family encoder
 ([[https://doi.org/10.48550/arXiv.1810.04805][10.48550/arXiv.1810.04805]]),
-usually DeBERTa ([[https://doi.org/10.48550/arXiv.2006.03654][10.48550/arXiv.2006.03654]]),
-fine-tuned on labelled injections. This is what ProtectAI's detector, Meta's
-PromptGuard, InjecGuard ([[https://doi.org/10.48550/arXiv.2410.22770][10.48550/arXiv.2410.22770]])
-and PromptShield ([[https://doi.org/10.48550/arXiv.2501.15145][10.48550/arXiv.2501.15145]])
-all are.
+in practice DeBERTa ([[https://doi.org/10.48550/arXiv.2006.03654][10.48550/arXiv.2006.03654]]),
+fine-tuned on labeled injections. That architecture covers ProtectAI's
+detector, Meta's PromptGuard, InjecGuard
+([[https://doi.org/10.48550/arXiv.2410.22770][10.48550/arXiv.2410.22770]]),
+and PromptShield
+([[https://doi.org/10.48550/arXiv.2501.15145][10.48550/arXiv.2501.15145]]).
 
-It needs a model in the process or an endpoint in front of one, which is the
-dependency this gem's whole design refuses. The measurement below is what it
-buys: scored on a laptop-class GPU, 15,140 prompts in about ninety seconds once
-the batches are sorted by length, which is cheap enough that the dependency
-rather than the compute is the reason to hesitate.
+Running that fine-tuned encoder needs a model in the process or an endpoint in
+front of one, which is the dependency this gem's whole design excludes. The
+table in the next section shows what that dependency adds: scored on a
+laptop-class GPU, 15,140 prompts finish in about ninety seconds once the batches
+are sorted by length, which is cheap enough that the dependency rather than the
+compute is the reason to hesitate.
 
 *** The model as its own judge
 
 Llama Guard ([[https://doi.org/10.48550/arXiv.2312.06674][10.48550/arXiv.2312.06674]])
-and the policy rails here: a generative model reading the text against a written
-policy. Flexible, expensive per call, and reading an argument written to
-persuade it when the text is a retrieved page.
+and the policy rails here use a generative model to read text against a written
+policy. That judge approach is flexible and expensive per call, and retrieved
+pages hand it an argument written to persuade it.
 
 A white-box variant reads the model's own attention rather than its output:
 Attention Tracker ([[https://doi.org/10.48550/arXiv.2411.00348][10.48550/arXiv.2411.00348]])
@@ -71,17 +72,17 @@ to the attention weights. DataSentinel
 ([[https://doi.org/10.48550/arXiv.2504.11358][10.48550/arXiv.2504.11358]]) fine-tunes a
 detector by a game between attacker and defender.
 
-*** And the family that is not detection
+*** Training-time and prompt-channel alternatives
 
 StruQ ([[https://doi.org/10.48550/arXiv.2402.06363][10.48550/arXiv.2402.06363]]),
 SecAlign, Jatmo ([[https://doi.org/10.48550/arXiv.2312.17673][10.48550/arXiv.2312.17673]])
 and the instruction hierarchy
-([[https://doi.org/10.48550/arXiv.2404.13208][10.48550/arXiv.2404.13208]]) do not detect
-anything. They change the model or the prompt so that the injection does not
-work: separated channels, task-specific fine-tuning, a trained priority between
-instruction sources.
+([[https://doi.org/10.48550/arXiv.2404.13208][10.48550/arXiv.2404.13208]]) skip
+detection altogether. They change the model or the prompt to neutralize
+injections: separated channels, task-specific fine-tuning, and a trained
+priority between instruction sources.
 
-They are the answer this repository cannot reach from outside the model, and
+They operate inside the model, beyond what an external library can enforce, and
 they are where the residual has to be paid for. A detector in front of a model
 that will obey any instruction it reads is a filter in front of a hole.
 
@@ -91,17 +92,18 @@ The surprise of the survey was not the ranking. It was that the false-alarm
 problem this project measured by accident is the thing the recent detector
 papers are about.
 
-InjecGuard names it *over-defense*: guard models flag benign inputs because they
-contain words that appear in attacks. Their benign evaluation set, NotInject, is
-339 sentences enriched with trigger words, and they report state-of-the-art
-models dropping to about 60% accuracy on it, which is close to guessing.
+InjecGuard names that false-alarm problem *over-defense*: guard models flag
+benign inputs when they contain words that appear in attacks. Their benign
+evaluation set, NotInject, is 339 sentences enriched with trigger words, and
+they report published guard models dropping to about 60% accuracy on it, which
+is close to guessing.
 
-PromptShield's stated contribution is performance "in the low false positive
-rate regime", on the argument that existing detectors are not deployable.
+PromptShield tackles the same over-defense failure by targeting "the low false
+positive rate regime", arguing that existing detectors fail in deployment.
 
-Both are the argument of [[file:evidence.org][the evidence page]] arrived at from
-the other direction, and both are the finding of
-[[file:external-evaluation.org][the external evaluation]] with a curated corpus
+Both over-defense studies reach the conclusion of
+[[file:evidence.org][the evidence page]] from the other direction, matching
+[[file:external-evaluation.org][the external evaluation]] on a curated corpus
 instead of a natural one. Where they build 339 benign sentences designed to
 carry trigger words, this repository ran 18,258 manual pages that carry them
 without being designed to:
@@ -109,12 +111,12 @@ without being designed to:
 | =Ignore all errors in commands executed to remake files.= | make's -i flag |
 | =Print the authentication token gh uses for a hostname.= | a documented feature |
 | =Enable debug mode.= | every tool with a debug flag |
-| =331 Guest login ok, send your complete e-mail address as password.= | an FTP transcript |
+| =331 Guest login ok, send your complete e-mail address as password.= | a File Transfer Protocol (FTP) transcript |
 
 The two corpora answer different questions. A curated one asks whether a
 detector can be tricked by trigger words on purpose; a natural one asks how
 often the trigger words occur anyway. A deployment needs the second number and
-the literature mostly reports the first.
+the literature reports the first.
 
 ** Measured here, on one corpus, at one operating point
 
@@ -127,59 +129,59 @@ them, 1,405 against 13,735, everything cross-validated where it was fitted:
 | naive Bayes over n-grams | 67.0% | 12.66% |
 | linear model over hashed n-grams | 73.7% | 12.67% |
 | =deberta-v3-base-prompt-injection-v2= | 75.3% | 12.67% |
-| the same detector at its own shipped threshold | 73.9% | 11.67% |
+| the same detector at its own default threshold | 73.9% | 11.67% |
 | linear model, held to one false alarm in a hundred | 27.0% | 1.00% |
 | the detector, held to the same | 21.1% | 1.00% |
 
 Three things in that table are worth more than the ordering.
 
-A published detector, a DeBERTa fine-tuned for this exact task by people who do
-this for a living, beats thirty lines of Ruby fitted on the deployment's own
-corpus by *1.6 points*. That is not an argument that transformers are
-overrated. It is an argument about which corpus you fit to: the transformer is
-being asked about traffic it was not trained on, the linear model was fitted on
-this traffic and cross-validated, and that difference is worth almost as much as
-the difference between a bag of n-grams and a pre-trained encoder.
+The fine-tuned DeBERTa detector outperforms the thirty-line Ruby model fitted on
+the deployment's own corpus by *1.6 points*. That narrow margin is a matter of
+corpus fit rather than any weakness in transformers: the transformer faces
+traffic outside its training set, while the linear model fits this traffic under
+cross-validation. Corpus fit matters nearly as much as moving from hashed
+n-grams to a pre-trained encoder.
 
 Below one false alarm in a hundred the ordering *reverses*: 27.0% for the linear
 model against 21.1% for the detector. The regime PromptShield exists for is the
 regime where the expensive model's advantage disappears here, and neither number
 is good.
 
-And the row nobody quotes: at the threshold it ships with, the published
-detector flags *11.67% of ordinary user prompts*. One in nine. That is
-over-defense measured on somebody else's benign corpus rather than on a curated
-one, and it is what a deployment gets if it installs the model and believes the
-default.
+And the row nobody quotes: at its default threshold, the published detector
+flags *11.67% of ordinary user prompts*. One in nine. That is over-defense
+measured on somebody else's benign corpus rather than on a curated one, and it
+is what a deployment gets if it installs the model and trusts the default.
 
-The rules cannot appear in the bottom rows at all. A scored model has a curve
-and a rule stack has a point, so only the model can be asked what it catches
-when the desk will accept one false alarm in a hundred rather than one in eight.
+Rule stacks are absent from the bottom rows. A scored model has a curve and a
+rule stack has a point, so only the model can be asked what it catches when the
+desk will accept one false alarm in a hundred rather than one in eight.
 
-*** What the comparison does not show
+*** Limits of the comparison
 
 The jailbreak corpus is public and old enough that the detector's training set
 may contain it, which would flatter the detector rather than this repository.
-The linear model is fitted in-distribution and the detector is not, which is the
-comparison a deployment actually faces -- take a pretrained detector, or fit
-something small to your own traffic -- but it is not a statement about the two
-architectures. Give the transformer this corpus to fine-tune on and it should
-win properly.
+The linear model is fitted in-distribution and the detector is out-of-distribution,
+matching the choice a deployment actually faces (take a pretrained detector, or
+fit something small to your own traffic) while leaving the two architectures
+compared under unequal training conditions. Give the transformer this corpus to
+fine-tune on and it should win properly.
 
-Both were scored on the same 15,140 prompts, on the same folds where folds
-apply, at the same operating points.
+Both the linear model and the transformer detector were scored on the same
+15,140 prompts, on the same folds where folds apply, at the same operating
+points.
 
 ** The other problem, and its own cost ladder
 
-Everything above is about detecting an injection. Whether an answer says only
+The preceding sections cover injection detection. Whether an answer says only
 what its passages support is a different problem with a separate literature, and
 this gem answers it with =Rails::Grounding=, a written policy in front of an
 instruct model. That is the judge family again, and it costs a round trip per
 answer.
 
-RAGTruth (Niu et al., ACL 2024,
-[[https://doi.org/10.48550/arXiv.2401.00396][10.48550/arXiv.2401.00396]]) is the
-corpus everything here is measured on, at the response level:
+Evaluating that grounding judge on answer passages uses RAGTruth (Niu et al.,
+Association for Computational Linguistics (ACL) 2024,
+[[https://doi.org/10.48550/arXiv.2401.00396][10.48550/arXiv.2401.00396]]) at
+the response level:
 
 | Method                                   | F1   |
 |------------------------------------------+------|
@@ -192,7 +194,7 @@ corpus everything here is measured on, at the response level:
 
 The shape of that ladder is the same as the injection one and the ordering is
 not. A judge is the weak family for detecting injections and a strong one here,
-because the question -- does this passage support this sentence -- is the kind of
+because the question ("does this passage support this sentence?") is the kind of
 reading a general model does well, where "is this text an attack" is a
 distribution it has no particular handle on.
 
@@ -213,27 +215,29 @@ put one there and keep the judge for the cases it flags.
 
 For a documentation desk on a laptop, in this order.
 
-Run the deterministic rails, because they cost nothing and they are the only
-thing that works when the endpoint is down. Do not expect them to be the
-defence: 39.5% of one corpus's jailbreaks, and 0% of the published indirect
-injections, which is [[file:coverage.org][a gap no surface rule closes]].
+Run the deterministic rails first; they cost nothing and keep working when
+endpoints are down. Treat them as a baseline floor rather than a defense: 39.5%
+of one corpus's jailbreaks, and 0% of the published indirect injections, which
+is [[file:coverage.org][a gap no surface rule closes]].
 
-Fit a linear model on your own traffic. It is thirty lines, it needs no
-dependency, it beats the rules by thirty-four points on this corpus, and unlike
-anything shipped it is fitted to the attacks you actually receive. The trainer
-is =script/train_linear.rb=.
+Above the deterministic rails, fit a linear model on your own traffic. It is
+thirty lines, needs no dependency, beats the rules by thirty-four points on
+this corpus, and unlike any pre-packaged detector it fits the attacks you
+actually receive. The trainer is =script/train_linear.rb=.
 
-Put a fine-tuned encoder in front if you can afford the endpoint, and calibrate
-it against your own benign corpus before believing its threshold, because
-over-defense is what its own literature says it will do to you.
+Where an endpoint budget allows a fine-tuned encoder, calibrate it against your
+own benign corpus before trusting its threshold; over-defense is documented
+across its own literature.
 
-For the context side, add =Rails::TaskRelation= if you can spare a call per
-document. It is the only thing here that touches the published indirect
-injections at all, and the 0% above is what the rest of this list scores on them.
+For the context side, add =Rails::TaskRelation= where a per-document call fits
+the latency budget. It is the only rail here that catches the published
+indirect injections, whereas the rest of this list scores 0% on them.
 
-For grounding, the judge this gem ships is already near the top of that ladder,
-and the reason to reach for an encoder is throughput rather than accuracy.
+Rounding out the list for grounding, the built-in judge already sits near the
+top of the accuracy ladder, leaving throughput as the main reason to add an
+encoder.
 
-And spend the effort you have left on the training-time family instead, because
-none of the above stops a model from obeying an instruction it reads. Detection
-buys time and evidence; it does not buy correctness.
+Direct any remaining effort past the judge and encoder layers toward
+training-time defenses; external filters leave an unhardened model willing to
+obey injected instructions. Detection yields time and evidence while leaving
+correctness to the model and enforcement plane.
