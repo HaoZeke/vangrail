@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'cgi'
+require 'fileutils'
 require 'json'
 
 # YARD writes class pages under their namespaces. Every link in a preview
@@ -39,7 +40,7 @@ class ManualIndex
       #{entries.join("\n")}
       </urlset>
     XML
-    File.write('doc/robots.txt', "User-agent: *\nAllow: /\n\nSitemap: #{ROOT}sitemap.xml\n")
+    File.write('doc/robots.txt', "User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n\nSitemap: #{ROOT}sitemap.xml\n")
     File.write('doc/llms.txt', <<~TEXT)
       # vangrail
 
@@ -50,6 +51,11 @@ class ManualIndex
       - [API index](#{ROOT}_index.html)
       - [Source](https://github.com/HaoZeke/vangrail)
     TEXT
+    if File.directory?('docs/well-known')
+      FileUtils.rm_rf('doc/.well-known')
+      FileUtils.cp_r('docs/well-known', 'doc/.well-known')
+    end
+    FileUtils.touch('doc/.nojekyll')
   end
 
   private

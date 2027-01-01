@@ -1,0 +1,18 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Contact: mailto:rgoswami@ieee.org
+Contact: https://github.com/HaoZeke/vangrail/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Encryption: openpgp4fpr:74b1f67d8e43a94a755407689ccce36402cb49a6
+Preferred-Languages: en
+Canonical: https://haozeke.github.io/vangrail/.well-known/security.txt
+Policy: https://github.com/HaoZeke/vangrail
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTLWnIjE7Jxfx+YNxaG0nKo6W94UwUCazdERwAKCRCG0nKo6W94
+UzazAP9vkknFEqvm8JMRpdUeuNMt3RnvRBHw10Cl9q8rsrCnSgEAld0+CuGfZX3P
+ZtIFiWJg3TFWMQ43FmR8FjYn1zncswk=
+=Q/Hy
+-----END PGP SIGNATURE-----
