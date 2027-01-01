@@ -1,8 +1,8 @@
-#+TITLE: Why Three Statuses, and Why certain? Is Separate
+#+TITLE: Why three statuses exist and why certain? is separate
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Why Three Statuses, and Why certain? Is Separate
+* Why three statuses exist and why certain? is separate
 
 Most guardrail interfaces answer a yes-or-no question: is this allowed. This
 one answers two questions, and the second is the reason the first can be
@@ -11,7 +11,7 @@ trusted.
 ** Passed, modified, blocked
 
 A rail returns one of three statuses. The middle one is the one people leave
-out, and it is the one that pays for itself.
+out, and it avoids throwing away useful answers.
 
 Consider an answer that explains a configuration file and quotes a live API key
 while doing it. It is useful text with one bad span in it. Blocking throws away
@@ -19,20 +19,21 @@ help the reader asked for; passing leaks a credential. Neither is right, and a
 two-state interface forces you to pick one of them.
 
 =Rails::Secrets= returns =modified= with the span replaced. The reader keeps
-the answer and the key does not travel. The caller can also see from the status
-that what it is about to show was edited rather than accepted as written.
+the answer and the key stays off the wire. The caller can also see from the
+status that what it is about to show was edited rather than accepted as
+written.
 
-The engine threads a rewrite through the rails that follow it. A redaction rail
-running before a policy rail means the policy rail judges the redacted text,
-which is the text that will actually be shown. Judging the original would be
-judging something nobody sees.
+Once a rail replaces a span, the engine threads the edited answer through the
+rails that follow it. A redaction rail running before a policy rail means the
+policy rail judges the redacted text, which is the text that will actually be
+shown. Judging the original would be judging something nobody sees.
 
-Two rails can both rewrite one text, and then one name is not enough. =rail=
-reports the last rewriter, because that is what a caller routing on a single name
-reads, and =rewritten_by= lists every rail that changed the text in the order
-they ran, with their categories merged into =categories=. Reporting only the last
-one hid a redaction behind a later disclosure mark: same status, same content, and
-an audit record that had stopped saying a credential was taken out of the answer.
+Two rails can both rewrite one text, and then one name is not enough. The
+=rail= field reports the last rewriter for callers routing on a single name.
+The =rewritten_by= array lists every rail that changed the text in run order,
+and =categories= merges their categories. A single rail name is misleading: a
+later disclosure mark obscures earlier redactions, so the status and content
+look identical while the audit record omits the removed credential.
 
 #+BEGIN_SRC ruby
 require 'vangrail'
@@ -51,7 +52,7 @@ result.rewritten_by  # => ["secrets", "watermark"]
 A block after a rewrite keeps the chain too: the turn was refused and text was
 changed on the way, and both belong in the record.
 
-** certain? is not a status
+** The certain? flag as a separate dimension
 
 =certain?= answers a different question: did a rail actually reach this
 decision.
@@ -59,15 +60,15 @@ decision.
 Without that split there is no way to tell these two situations apart:
 
 - a guard model read the text and cleared it,
-- no guard model ran, because the endpoint was down.
+- the endpoint was down and no guard model ran.
 
 Both produce =passed=. An application that treats them as the same thing has a
 guardrail on paper. A status page built on the boolean reports a safety posture
 the server is not maintaining, and nobody finds out until an incident.
 
-So a rail that is off, not enabled, unreachable, or unable to parse what came
-back returns =passed= with =certain?= false. The reason says which of those
-happened.
+To avoid that paper-guardrail posture, a rail that is off, disabled,
+unreachable, or unable to parse what came back returns =passed= with =certain?=
+false. The reason says which of those happened.
 
 ** What follows from the split
 
@@ -83,20 +84,20 @@ list rather than dropping it. Without that, an engine holding only its offline
 rails would report a clean, certain pass, and the check the operator configured
 would have vanished without a word.
 
-The memo becomes safe. An uncertain result is never cached. Caching one would
-turn a single unlucky moment, a timeout during a deploy, into a session-long
-hole where every repeat of that text reads as checked.
+The engine also leaves every uncertain pass uncached. Caching an unchecked
+result would turn a single unlucky moment, a timeout during a deploy, into a
+session-long hole where every repeat of that text reads as checked.
 
 ** The cost
 
 Two fields where most libraries have one, and a caller that ignores =certain?=
 still gets sensible behaviour, since an unchecked result is allowed. The cost
-lands on the code that reports a posture: it has to read both. That is the
-right place for it to land, because that is the code making a claim about
-safety to somebody else.
+falls on the code that reports a posture: it has to read both. That is the
+right place for it to sit, since that code makes the safety claim to somebody
+else.
 
 ** See also
 
 - [[file:../tutorials/first-rails.org][The ten-minute tutorial]]
-- [[file:coverage.org][What this covers, and what it does not]]
-- [[file:evidence.org][Why blocked is not a probability]]
+- [[file:coverage.org][Scope and boundaries]]
+- [[file:evidence.org][Why blocked differs from a probability]]

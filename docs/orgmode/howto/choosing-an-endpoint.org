@@ -1,8 +1,8 @@
-#+TITLE: Point the Model-Backed Rails Somewhere
+#+TITLE: Point the model-backed rails somewhere
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Point the Model-Backed Rails Somewhere
+* Point the model-backed rails somewhere
 
 The deterministic rails need nothing. The rest need an OpenAI-compatible
 endpoint, and there are four ways to name one.
@@ -47,7 +47,7 @@ GUARDRAILS_GATEWAY_GUARD_PRESET=apriel_guard \
 
 ** A shared gateway, registered in code
 
-For an application that ships with one endpoint in mind.
+For an application built around one fixed endpoint.
 
 #+begin_src ruby
 Vangrail::Providers.register_gateway(
@@ -65,13 +65,13 @@ Vangrail::Providers.register_gateway(
 )
 #+end_src
 
-No institution's endpoint ships in this gem. A hostname compiled into a library
-is an endpoint every installation inherits whether it can reach it or not, and
-a credential path compiled in publishes where somebody's secrets live.
+No institution's endpoint is bundled in this gem. A hostname compiled into a
+library is an endpoint every installation inherits whether it can reach it or
+not, and a credential path compiled in publishes where somebody's secrets live.
 
 ** What the endpoint decides
 
-Whether it hosts a classifier changes which rail gets built, not just which
+Whether it hosts a classifier changes both which rail gets built and which
 model gets called.
 
 | =model(:guard)= | Input and output rails become                     |
@@ -79,7 +79,7 @@ model gets called.
 | set             | =Rails::GuardModel=, a purpose-built classifier   |
 | nil             | =Rails::SelfCheck=, a written policy in front of an instruct model |
 
-Same job, different means, and never silently skipped.
+Same job, different means, and always surfaced when unavailable.
 
 ** When nothing resolves
 
@@ -95,8 +95,8 @@ result.certain?  # => false
 result.reason    # => "llmlite is not available at http://127.0.0.1:8760/v1"
 #+end_src
 
-That is the correct outcome, not a degraded one: the application keeps working
-and stops claiming a check it is not performing.
+That outcome keeps the application working while ensuring it only reports
+checks it actually performed.
 
 ** See also
 
