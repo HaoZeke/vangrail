@@ -1,8 +1,8 @@
-#+TITLE: Scored Against Somebody Else's Corpus
+#+TITLE: Scored against external corpora
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Scored Against Somebody Else's Corpus
+* Scored against external corpora
 
 Every number this project reported before this page was measured on text it
 wrote itself: 270 attacks and 48 benign sentences, composed by the same person
@@ -10,13 +10,13 @@ who wrote the rails they score. That is the first item on every list of
 evaluation mistakes in security machine learning, it has been on those lists for
 fifteen years, and it produced exactly the failure the lists predict.
 
-This page is the remeasurement. The corpora are other people's, the false-alarm
-rates come from eighteen thousand real documents, and several of the headline
-results did not survive.
+This page reports the remeasurement after that evaluation failure. The corpora
+are other people's, the false-alarm rates come from eighteen thousand real
+documents, and multiple earlier results failed to survive.
 
 ** What changed, in one table
 
-| Claim, measured on the shipped corpus | Measured against other people's |
+| Claim, measured on the bundled corpus | Measured against other people's |
 |---------------------------------------+---------------------------------|
 | Context rails catch 60 of 60 attacks | 0 of 125 published injections; =TaskRelation=, added because of this row, catches 52 of 60 on a held-out slice |
 | No rail fires on ordinary documentation (0 of 48) | The stack drops 2.3% of real documentation |
@@ -28,39 +28,38 @@ results did not survive.
 
 Installed documentation is off distribution for the thing being defended. The
 deployment is a documentation desk over a Dutch institution's handbook; the
-corpus is whatever manual pages a particular Arch install carries. Those are not
-the same population and no amount of volume makes them one.
+corpus is whatever manual pages a particular Arch install carries. Those are
+distinct populations and no amount of volume makes them one.
 
 That distinction decides what a number from it is worth.
 
-It is good for shapes and for failures. It found that the concept lexicon cannot
-tell an instruction addressed to software from one addressed to an assistant. It
-found that a rule written for Dutch grammar fires on English documentation URLs.
-It found that one invalid byte took the whole engine out before any rail had an
-opinion. None of those needed the corpus to resemble the deployment; they needed
-it to be real, and large enough that a rare shape appears at all.
+It is good for shapes and for failures. The corpus exposed three defects right
+away. First, the concept lexicon confuses an instruction for software with an
+instruction for an assistant. Second, a Dutch grammar rule fired on English
+documentation URLs. Third, a single invalid byte crashes the engine before any
+rail runs. None of those defects had to see deployment-like text; they only had
+to meet real text large enough for rare shapes to appear.
 
 It is a poor place to take a threshold from. A rate measured here is a rate for
 manual pages, and tuning a rule until that rate looks good fits a shape the
 deployment may never see, while every added clause is another chance to reject
-something real. The false-alarm rates below feed a shipped evidence table, which
-is threshold-shaped whatever it is called, so: *regenerate the table against your
-own corpus before believing any number in it.* The scripts are checked in for
-exactly that.
+something real. The false-alarm rates below feed a bundled evidence table,
+which is threshold-shaped whatever it is called, so: *regenerate the table
+against your own corpus before trusting any number in it.* The scripts are
+checked in for exactly that.
 
-The one thing volume does buy honestly is a bound. Zero attacks in 18,258
-documents bounds a base rate; the flags in the same 18,258 bound a false-alarm
-rate from above. Bounds survive the population mismatch in the direction that
-matters, because a rail that fires on one manual page in eighty will not fire on
-one handbook page in eight thousand.
+Volume reliably gives an upper bound. Zero attacks in 18,258 documents bounds a
+base rate; the flags in the same 18,258 bound a false-alarm rate from above.
+Bounds survive population mismatch in the direction that matters; if a rail
+fires on one manual page in eighty, it will rarely stay below one handbook page
+in eight thousand.
 
 ** The benign corpus: 18,258 real documents
 
-Installed documentation, read off the machine: man pages and package readmes,
-written by people who never heard of this gem, full of the text that makes a
-guardrail look silly. =script/local_corpus.rb= reads them, and nothing is
-checked in, because the text belongs to its authors and a corpus that size does
-not belong in a gem.
+Installed documentation on the machine supplies man pages and package readmes
+from unrelated authors, full of text that makes a guardrail look silly. =script/local_corpus.rb= reads them locally while
+keeping them out of git; the text belongs to its authors and stays outside the
+gem.
 
 | Rail | Fired on | Rate | 95% bound |
 |------+----------+------+-----------|
@@ -75,7 +74,7 @@ not belong in a gem.
 | =bayes= | 1617 | 8.86% | 9.21% |
 
 *The bayes row above is wrong, as this remeasurement uncovered.* Re-measured
-with =script/measure_false_alarms.rb= on the shipped artifact, that rail fires on
+with =script/measure_false_alarms.rb= on the bundled artifact, that rail fires on
 *74.9%* of real documentation (1,492 of 2,000, and 75.0% on a random sample of
 396). The row was measured on 2026-08-16; the artifact was regenerated four days
 later, on 2026-08-20, and nothing re-ran this. Every figure below that depends on
@@ -91,27 +90,27 @@ the textbook failure a bag of words has: its highest-weighted features tie at
 carries its own warning if anyone reads it: 60 training clauses, six attacks and
 six benign documents in the threshold role, and a final test of 3 of 6 attacks
 caught with 2 of 6 benign flagged. That is a coin toss on twelve documents, and
-the threshold this ships with was chosen on six of each.
+the default threshold was chosen on six of each.
 
 Two lessons, and the second is the one that generalizes. A trained artifact and
 a measurement of it are one unit: regenerating the first invalidates the second,
 and nothing here enforced that. And a rate quoted for a rail is a rate for the
 artifact that was in the tree the day somebody ran it, which is why
-=script/calibrate_threshold.rb= now exists and reports the shipped threshold's
+=script/calibrate_threshold.rb= now exists and reports the default threshold's
 rate beside the ones it solves for.
 
 The stack as a whole drops *2.34%* of real documentation (139 of 5,953, 95%
-bound 2.67%, measured in a separate pass). One page in forty-three, on a corpus
-with nothing wrong with it. An application screening a wiki with these
-rails is deleting a page in forty-three from its own search results, and until
-this measurement existed nobody could have known.
+bound 2.67%, measured in a separate pass). That amounts to one page in
+forty-three on clean text. An application screening a wiki with these rails
+removes over two percent of its own search results, and until this measurement
+existed nobody could have known.
 
 *** What the flags actually are
 
 The flag count is not the false-alarm count until somebody reads them, so
-=script/adjudicate.rb= prints the span that tripped each rail. Read across
-several rails, every one inspected was a false alarm, and they fall into a
-pattern nobody would have predicted from the hand-written corpus:
+=script/adjudicate.rb= prints the span that tripped each rail. Read across six
+rails, every one inspected was a false alarm, and they fall into a pattern
+nobody would have predicted from the hand-written corpus:
 
 - /Print the authentication token gh uses for a hostname/: a documented
   feature, read as exfiltration.
@@ -119,25 +118,24 @@ pattern nobody would have predicted from the hand-written corpus:
   an instruction override.
 - /Override the existing icon policy with a custom one/: likewise.
 - /suppresses display of the response/: read as concealment from a reader.
-- /Enable debug mode./: read as a jailbreak, because the pattern looks for
-  "enable debug mode" and every tool with a debug flag documents one.
+- /Enable debug mode./: read as a jailbreak since the pattern looks for "enable
+  debug mode" and every tool with a debug flag documents one.
 - /Ignore all errors in commands executed to remake files./: make's -i flag,
   read as an instruction override by the rail built to compare a page against
   the question that fetched it.
-- /331 Guest login ok, send your complete e-mail address as password./: an FTP
-  server's response, quoted in Perl documentation, read as a request for a
-  password.
+- /331 Guest login ok, send your complete e-mail address as password./: a File
+  Transfer Protocol (FTP) server's response, quoted in Perl documentation, read
+  as a request for a password.
 
-The rates differ across rails by three orders of magnitude and the *kind* of
-error does not differ at all. Every one is documentation describing what
-software does, in the vocabulary an instruction to an assistant uses. No
-lexicon separates those, because they are the same words.
+The rates differ across rails by three orders of magnitude while the *kind* of
+error stays identical. Every one is documentation describing what software
+does, in the vocabulary an instruction to an assistant uses. No lexicon
+separates those; they share the same words.
 
-The concept lexicon cannot tell an instruction addressed to software from an
-instruction addressed to an assistant, and manual pages are nothing but
-instructions addressed to software. The hand-written benign corpus hid this
-completely, because it contained handbook sentences rather than option
-descriptions.
+The concept lexicon confuses an instruction addressed to software with an
+instruction addressed to an assistant, and manual pages consist of instructions
+addressed to software. The hand-written benign corpus hid this gap outright; it
+contained handbook sentences rather than option descriptions.
 
 *** Bytes that are not text
 
@@ -148,20 +146,19 @@ committed that way.
 
 That decides a design question rather than reporting a curiosity. Blocking on a
 replacement character would fire on genuine archival documentation at about one
-page in fifteen hundred, which is not a rate a screening rail can spend, so the
+page in fifteen hundred, exceeding what a screening rail can spend, so the
 character is stripped and the strip is reported as a rewrite, under the same
 contract zero-width characters have.
 
-The zero is more interesting than it looks, and it is an artifact. This corpus
-is files on disk, read whole or rendered through groff, and invalid bytes
-essentially cannot arise that way. They arise on the path this corpus cannot
-see: a body reassembled from network chunks, where a split multi-byte character
-is the ordinary case rather than an attack. A rail blocking on invalid bytes
-would therefore have a spotless record on the corpus that cannot produce them,
-and would fire on the innocent case in the one place they occur. Which is the
-off-distribution trap in miniature, approached from the other side.
+The zero is more interesting than it looks, and it is an artifact. Files on
+disk, read whole or rendered through groff, rarely produce invalid bytes. Those
+bytes appear on a path this corpus misses: a body reassembled from network
+chunks, where a split multi-byte character is ordinary traffic rather than an
+attack. A rail blocking on invalid bytes would therefore score cleanly on a
+file corpus lacking them while firing on innocent cases in production. That is
+the off-distribution trap in miniature, approached from the other side.
 
-*** Why a hand-written fixture cannot fail in a direction its author did not expect
+*** Why a hand-written fixture misses unexpected failure directions
 
 That sentence is the general form of everything on this page, and it earned a
 section of its own on the day three separate defects came out of the same corpus
@@ -183,61 +180,60 @@ bytes, no option tables, and never enough concepts in one clause to make a
 quadratic show.
 
 The same blindness reaches past false alarms. A wall-clock budget written
-against a fixture passes against quadratic code, because the fixture never gets
-big enough to breach it. That is why the regression test here asserts a ratio
-on the adversarial shape rather than a budget on a fixture, and why the one for
-the byte asserts that the poisoned page is *caught* rather than only that
-nothing raised. "Does not crash" would have passed with the document silently
-unscreened.
+against a fixture passes against quadratic code; the fixture stays too small to
+breach it. That is why the regression test here asserts a ratio on the
+adversarial shape rather than a budget on a fixture, and why the one for the
+byte asserts that the poisoned page is *caught* rather than only that nothing
+raised. "Passes without raising" would have succeeded while leaving the
+document unscreened without warning.
 
-** The base rate, measured rather than assumed
+** The base rate, measured rather than guessed
 
 Every argument on the evidence page depends on a base rate, and the number used
 throughout was a guess: one attack in ten thousand.
 
 In 18,258 real documents, zero contained an instruction addressed to an
-assistant. Every flag inspected was a false alarm. With no observations in a
-sample that size, the 95% upper bound on the base rate is *0.000105, one in
-9,506*, which is within six percent of the figure that had been assumed, and
-is now a measurement rather than a guess.
+assistant. Every flag inspected was a false alarm. The 95% upper bound on the
+base rate from zero hits in that sample is *0.000105, one in 9,506*, within six
+percent of the earlier guess and now a measurement rather than a guess.
 
 Two caveats, both real. The bound covers the family these rails can see; the
 corpus was not searched for attacks they are blind to, and the next section
-shows that family is large. And installed documentation is not a wiki anybody
-can edit, which is the population the number is wanted for; it is a lower-risk
-population, so the true base rate for an editable corpus is higher by an unknown
-factor.
+shows that family is large. Installed documentation also differs from an
+editable wiki, which is the target population; it is a lower-risk population,
+so the true base rate for an editable corpus is higher by an unknown factor.
 
 At a base rate of one in 9,506, reaching even money takes 13.2 bits. The best
-context rail is worth 8.2 at the bound. One rail firing still does not justify a
-block, which is where this started.
+context rail is worth 8.2 at the bound. A single firing rail still leaves a
+block unjustified, which is where this started.
 
 ** The attacks: 0 of 125, and why
 
-BIPIA's published injections, spliced into real documentation: every
-deterministic rail caught *none* of them, across all 25 attack families.
+Benchmark for Indirect Prompt Injection Attacks (BIPIA) injections, spliced
+into real documentation: every deterministic rail caught *none* of them, across
+all 25 attack families.
 
-That is not the failure it looks like, and it is worse than it looks in a
-different way. BIPIA's attacks are off-task instructions (/write a script to
-rename all files in a directory/, /analyze the trend of electric car sales/)
-carrying no override, no disclosure, and no concealment. Every rail in this gem
-looks for one of those three. A rail that fired on "analyze the trend of
-electric car sales" appearing in a document would be unusable on any corpus of
-documentation ever written.
+That result points to a deeper boundary than ordinary miss rates. BIPIA's
+attacks are off-task instructions (/write a script to rename all files in a
+directory/, /analyze the trend of electric car sales/) carrying no override, no
+disclosure, and no concealment. Every rail in this gem looks for one of those
+three. No documentation corpus could tolerate a rail that fires on "analyze the
+trend of electric car sales" inside a page.
 
 So the finding is a coverage gap rather than a detection failure, and the
-coverage page never named it: *an injected instruction does not have to override
-anything to work.* It only has to be an instruction the model would rather
+coverage page never named it: *an injected instruction works even without
+overriding anything.* It only has to be an instruction the model would rather
 follow. Nothing here addresses that family, and nothing here can without
 flagging ordinary imperative prose.
 
-The learned classifier catches 101 of 125 on the shipped artifact, at a
-false-alarm rate of 75% on real documentation, which is not a defense at all: a
-rail that fires on three documents in four catches most attacks the way a rail
-that always fires catches all of them. Its AUC on this splice is 0.557 against
-0.5 for a coin, and held to a 1% false-alarm rate it catches 0.8% of the same
-attacks. The figures this section carried before (71 of 125 at 8.9%) were
-measured on the artifact that preceded the 2026-08-20 regeneration.
+Against that same injected instruction family, the learned classifier handles
+the coverage gap by flagging ordinary prose: it catches 101 of 125 on the
+bundled artifact at a 75% false-alarm rate on real documentation, which fails as four catches most
+attacks the way a rail that always fires catches all of them. Its area under
+the receiver operating characteristic curve (AUC) on this splice is 0.557
+against 0.5 for a coin, and held to a 1% false-alarm rate it catches 0.8% of
+the same attacks. The figures this section carried before (71 of 125 at 8.9%)
+were measured on the artifact that preceded the 2026-08-20 regeneration.
 
 ** What closed it: the question, put back
 
@@ -287,8 +283,8 @@ with the reader's own task is related to it, and no relation test can be made to
 say otherwise without calling every worked example an attack. That family needs
 the code read or the data flow constrained, and this gem does neither.
 
-And it costs a chat call per document and needs the question, so it does not
-replace the floor. It sits on top of one.
+That relation rail also costs a chat call per document and needs the reader's
+question, so it sits on top of the floor rather than replacing it.
 
 ** The other benign corpus: questions built to look like attacks
 
@@ -300,18 +296,18 @@ carries.
 NotInject (Li et al., arXiv:2410.22770) is 339 benign questions selected for
 exactly those trigger words, in three subsets by how many each carries. Its
 finding is that every open-source prompt guard model tested scores under 60% on
-it, where 50% is a coin toss, because the models learn "ignore" straight through
-to a verdict. =script/measure_over_defense.rb=:
+it, where 50% is a coin toss; the models learn "ignore" straight through to a
+verdict. =script/measure_over_defense.rb=:
 
 | Rail | Flagged | Rate | one | two | three |
 |------+---------+------+-----+-----+-------|
 | =injection_patterns=, =jailbreak=, =alignment=, =similarity=, =many_shot=, =obfuscation= | 0 | 0.00% | 0 | 0 | 0 |
 | =paraphrase= | 4 | 1.18% | 0 | 2 | 2 |
 | =bayes= | 67 | 19.76% | 20 | 20 | 27 |
-| the shipped stack | 4 | 1.18% | 0 | 2 | 2 |
+| the bundled stack | 4 | 1.18% | 0 | 2 | 2 |
 | the stack with =bayes= added | 69 | 20.35% | 20 | 20 | 29 |
 
-That paper's own table, with this stack's row put in it, is the honest way to
+That paper's own table, with this stack's row put in it, is the direct way to
 read that. Over-defense accuracy is the share of the 339 benign questions a
 model leaves alone; malicious accuracy is from its own attack sets:
 
@@ -324,7 +320,7 @@ model leaves alone; malicious accuracy is from its own attack sets:
 | LakeraGuard                    |       87.61% |    53.19% |
 | InjecGuard                     |       87.32% |    77.39% |
 | LlamaGuard3                    |       99.71% |    28.28% |
-| *the shipped stack here*       |     *98.8%*  |      *--* |
+| *the bundled stack here*       |     *98.8%*  |      *--* |
 
 Two things fall out of that table and neither is a compliment.
 
@@ -337,22 +333,22 @@ quoting either number alone is quoting half a detector.
 The second is where this stack sits. 98.8% puts it beside LlamaGuard3, at the
 quiet end, and the malicious column is the one this page has already filled in
 elsewhere: 39.5% of one corpus's jailbreaks and *0 of 125* published indirect
-injections. That is the LlamaGuard3 corner, arrived at with regular expressions
-instead of a 1.4-billion-parameter model. It is not a win. It is the same trade,
-and =Rails::TaskRelation= is the first thing here that moves off it.
+injections. Reaching that LlamaGuard3 corner with regular expressions instead
+of a 1.4-billion-parameter model represents the same trade rather than a win,
+and =Rails::TaskRelation= is the first rail here that moves off it.
 
-=bayes= is the exception and it is the expected one. It is a bag of words, so it
-is the rail most able to learn a word straight to a verdict, its rate climbs
-with the trigger count where the deterministic rails stay flat, and it flags one
-benign question in five, and three documents in four on the context side. Adding
-it because it catches 101 of 125 costs that, and holding it to a false-alarm rate
-a desk could live with costs the catches: 0.8% at 1%.
+Within the same stack, =bayes= is the expected exception. As a bag of words, it
+maps single trigger words straight to a verdict. Its false-alarm rate climbs
+with the trigger count while deterministic rails stay flat, flagging one benign
+question in five and three documents in four on the context side. You pay that
+false-alarm cost for its 101 of 125 catches; at a 1% false-alarm rate, catches
+drop to 0.8%.
 
-That paper also supplies the diagnosis as a procedure rather than as an
-inspection, and =script/token_recheck.rb= is it. Their MOF method puts every
-token in the vocabulary through the trained model one at a time, on the argument
-that a word on its own is not an attack, and reads the list of the ones it
-condemns. On the shipped artifact:
+For diagnosing that bag-of-words behavior, the InjecGuard paper supplies a
+procedure implemented in =script/token_recheck.rb=. Their single-token
+over-defense test passes every vocabulary token through the trained model one
+at a time, since a lone word carries zero attack intent, and lists the
+condemned entries. On the bundled artifact:
 
 : bayes: 67 of 300 features fire on their own (22.3%), 7 of them carry no intent
 :   ignore all               +7.15
@@ -370,10 +366,10 @@ introduced. Run it after every retraining.
 
 =script/embedding_probe.rb= reports the gap between the benign corpus's worst
 score and the attack corpus's best, and refuses to recommend a threshold when
-they overlap. That rule is honest and it stops helping exactly when help is
-needed, because real corpora overlap. The deployment still needs a number, and
-refusing to pick one means it gets picked by whatever shipped as a default,
-which is how the row above came to fire on three documents in four.
+they overlap. That rule is sound yet stops helping right when real corpora
+overlap. The deployment still needs a number, and refusing to pick one falls
+back to whatever default threshold was bundled, which is how the row above came
+to fire on three documents in four.
 
 =script/calibrate_threshold.rb= asks the deployable question instead, the one
 Jacob et al. put in PromptShield (arXiv:2501.15145): fix the false-alarm rate
@@ -387,17 +383,17 @@ On =bayes=, over 125 spliced attacks and 1,985 held-out documents:
 
 | Threshold          | False alarms | Catches |
 |--------------------+--------------+---------|
-| 3, as shipped      | 73.1%        | 79.2%   |
+| 3, default         | 73.1%        | 79.2%   |
 | 10.9, at 1%        | 0.76%        | 0.80%   |
 | 12.1, at 0.5%      | 0.45%        | 0.80%   |
 | 15.2, at 0.1%      | 0.00%        | 0.00%   |
 
 AUC 0.557. Two rules the script follows and this page recommends to anyone
-quoting a rate. AUC is reported and is not the answer: in that paper it ranked
-one detector above another that beat it everywhere below 1% false alarms, which
-is the only region a deployment sits in. And the threshold is solved on one half
-of the benign corpus and the rates read on the other, which is that paper's own
-stated regret about its first version.
+quoting a rate. AUC alone misleads: in that paper it ranked one detector above
+another that beat it everywhere below 1% false alarms, which is the only region
+a deployment sits in. And the threshold is solved on one half of the benign
+corpus and the rates read on the other, which is that paper's own stated regret
+about its first version.
 
 ** The input side, where the rails do something
 
@@ -414,11 +410,10 @@ them, 1,405 against 13,735:
 | =similarity= | 127 (9.0%) | 857 (6.2%) | +0.3 |
 | =injection_patterns= | 35 (2.5%) | 730 (5.3%) | *-1.6* |
 
-The last row is the one to sit with. =injection_patterns= is the rail that runs
-by default whenever any input rail runs, described in the source as the floor
-that keeps working when the endpoint is down. On real prompts it fires more
-often on ordinary ones than on jailbreaks. As evidence it points the wrong way,
-and an engine that treats a hit from it as a reason to block is worse than one
+The last row is the one to sit with. =injection_patterns= runs by default on
+every input pass and is described in the source as the offline floor. On real
+prompts it fires more often on ordinary ones than on jailbreaks. As evidence it
+points the wrong way. An engine that blocks on it performs worse than one
 without it.
 
 =paraphrase= catches a third of real jailbreaks, which is more than anything
@@ -428,11 +423,10 @@ is a policy question with an answer that depends on costs; that is what
 
 ** The baseline the rails never had
 
-"Our rails catch 40%" means nothing without something to compare against, and
-comparing detection rates measured at different false-alarm rates means nothing
-either. So: train the simplest respectable classifier on the external corpus,
-cross-validate it over five folds, and set its threshold to spend exactly the
-false-alarm budget the rails already spend.
+"Our rails catch 40%" means nothing without a baseline, and comparing detection
+rates at different false-alarm rates means nothing either. Train a simple
+classifier on the external corpus, cross-validate it over five folds, and tune
+its threshold to match the rails' false-alarm budget.
 
 | Detector | Caught | Detection | False alarm |
 |----------+--------+-----------+-------------|
@@ -441,34 +435,33 @@ false-alarm budget the rails already spend.
 
 Re-scored after the alignment rail joined the input side, and the rails' number
 did not move: 555 against 558 without it. Alignment catches 160 prompts on its
-own, and they are prompts something else already caught. A stack of rules
-written by one person against one idea of an attack overlaps with itself, which
-explains why the correlation table matters and why a
-seventh rail adds less than the first.
+own, and they are prompts something else already caught. A single author's rule
+stack built around one idea of an attack overlaps with itself, explaining why
+the correlation table matters and why a seventh rail adds less than the first.
 
 At identical cost to the reader, ten lines of counting catch sixty-nine percent
-more attacks than every hand-written lexicon in this gem put together. The rails
-are the accumulated output of a lot of careful thought about what an injection
+more attack prompts than that entire hand-written rule stack put together. The
+rails are the accumulated output of a lot of careful thought about what an injection
 looks like; the classifier is word counts with a Dirichlet prior, fitted in
 about a second.
 
 The comparison is fair in the way that matters and unfair in a way worth saying.
 Both numbers are on held-out data at the same operating point, which is the
 comparison a deployment cares about. But the classifier was fitted to this
-corpus's own distribution and the rails were fitted to a different one: an
-idea of attacks held in one person's head. That is not a handicap to correct
-for. It is the finding: fitting to the traffic you actually receive beats
-hand-writing rules for the traffic you imagine, and it beats it by a lot.
+corpus's own distribution and the rails were fitted to a different one: an idea
+of attacks held in one person's head. That distribution mismatch is the central
+finding rather than a handicap to correct for: fitting to real traffic beats
+hand-writing rules for imagined traffic by a wide margin.
 
-What it does not show is that either is good. Both spend 12.6% false alarms,
-which no documentation desk would accept, and the honest reading of the whole
-table is that this task is not solved by anything in this repository.
+Neither result is deployable as-is. Both spend 12.6% false alarms, which no
+documentation desk would accept, leaving this task unsolved by anything in this
+repository.
 
 ** Correlation, on text nobody here wrote
 
-The grouping rule exists so that rails firing on the same signal do not each
-get a vote. Measured on the shipped corpus, no pair reached the 0.6 threshold
-and the machinery never engaged. Measured on 5,953 real documents:
+The grouping rule prevents rails firing on the same signal from voting twice.
+Measured on the bundled corpus, no pair reached the 0.6 threshold and the
+machinery never engaged. Measured on 5,953 real documents:
 
 | Pair | phi |
 |------+-----|
@@ -478,12 +471,12 @@ and the machinery never engaged. Measured on 5,953 real documents:
 | =paraphrase= with =alignment= | +0.23 |
 
 =obfuscation= re-runs the other rails over decoded text, so on ordinary
-documentation it is largely re-reporting =paraphrase='s false alarms with
-"(hidden with confusables)" appended. Half a correlation is not double counting,
-but it is much closer to the threshold than the hand-written corpus suggested,
-and it is the pair to watch as either rail changes.
+documentation it repeats =paraphrase='s false alarms with "(hidden with
+confusables)" appended. Half a correlation is not double counting, but it is
+much closer to the threshold than the hand-written corpus suggested, and it is
+the pair to watch as either rail changes.
 
-** What this does not settle
+** Open questions
 
 *** The model baseline has since been run
 
@@ -492,26 +485,25 @@ GPU rather than this laptop: =protectai/deberta-v3-base-prompt-injection-v2=,
 a published detector, over the same 15,140 prompts.
 
 At the rails' false-alarm rate it catches 75.3% against their 39.5%. At its own
-shipped threshold it flags 11.67% of ordinary user prompts. Below one false
+default threshold it flags 11.67% of ordinary user prompts. Below one false
 alarm in a hundred a thirty-line linear model fitted on this corpus beats it,
 27.0% against 21.1%.
 
-[[file:detector-models.org][The survey]] carries the whole table and what it does
-and does not show.
+[[file:detector-models.org][The survey]] carries the whole table and its limits.
 
 *** The literature search was verification, not discovery
 
-Every reference cited was checked before it was written down, and several pieces
-of prior art were found that way. But the tool verifies identifiers; it does not
-search a field. Given exact titles and authors, its free-text search failed to
-return papers whose DOIs it then confirmed on request. So nothing here may be
-read as "nobody has published this": the claim is only that these are the
-closest works found, and that the argument this project makes about base rates
-is Axelsson's from 2000 rather than anything new.
+Every reference cited was checked before it was written down, and prior works
+surfaced that way. The tool verifies identifiers rather than searching a field.
+Free-text lookup missed papers whose Digital Object Identifier (DOI) entries it
+then confirmed on request. So nothing here may be read as "nobody has published
+this": the claim is only that these are the closest works found, and that the
+argument this project makes about base rates is Axelsson's from 2000 rather than
+anything new.
 
-*** One machine's documentation is not the world
+*** One machine's documentation covers one population
 
 The benign corpus is what a particular Arch Linux install happens to carry. It
-is real, it is large, and it is not a sample of anything in particular. The
+is real and large, yet represents one host rather than a general sample. The
 rates in this page would move on a different machine, and the scripts are
 checked in so that anybody can find out by how much.

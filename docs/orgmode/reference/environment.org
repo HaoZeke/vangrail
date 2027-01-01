@@ -1,8 +1,8 @@
-#+TITLE: Environment Variables
+#+TITLE: Environment variables
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Environment Variables
+* Environment variables
 
 Read by =Vangrail.from_env=. Nothing here is required: with none of it set, the
 engine keeps its deterministic rails and reports every model-backed check as
@@ -36,7 +36,7 @@ that timed out, a budget spent before the answer, a model that would not hold
 the contract. The default reports the pass with =certain?= false; =block=
 refuses instead, which is the policy Meta's LlamaFirewall takes by default.
 A desk that refuses to answer whenever its judge is unreachable is a desk that
-is down, which is why that is not the default here.
+is down, so allowing with =certain?= false remains the default here.
 
 =watermark= is in the default set because Article 50(2) of the AI Act is an
 obligation rather than a preference, and a mark nobody switched on is a mark that
@@ -65,18 +65,17 @@ Generate a canary with =Vangrail::Rails::Canary.generate=, put it in your system
 prompt, and name it here. Without a token there is nothing to check.
 
 The canary catches only the exact marker, so a model that summarises
-its instructions walks past it. =GUARDRAILS_PROMPT_FILE= names the file holding
-the text that must not come back out and adds =Rails::PromptLeak=, which
-compares an answer's sentences against it and redacts the ones reproducing it. A
-file, not a variable, because a system prompt in an environment variable is a
-system prompt nobody can read; a path that cannot be read raises rather than
-building no rail.
+its instructions walks past it. =GUARDRAILS_PROMPT_FILE= enables
+=Rails::PromptLeak= with a path to the protected system prompt. The rail
+compares an answer's sentences against that file and redacts any sentence
+reproducing it. Reading from a file keeps long system prompts legible; an
+unreadable path raises an error instead of skipping the rail.
 
 ** Asking a model rather than a lexicon
 
 | Variable                          | Effect                                              |
 |-----------------------------------+-----------------------------------------------------|
-| =GUARDRAILS_EMBED_MODEL=          | embedding model, which is what =semantic= needs     |
+| =GUARDRAILS_EMBED_MODEL=          | embedding model required by =semantic=              |
 | =LLMLITE_EMBED_MODEL=             | the same, for the local proxy                       |
 | =GUARDRAILS_SEMANTIC_THRESHOLD=   | cosine floor, default 0.75 and uncalibrated         |
 | =GUARDRAILS_PERPLEXITY_THRESHOLD= | nats per token, default 7.0 and uncalibrated        |
@@ -103,11 +102,11 @@ instead of falling back to the offline rails.
 | =GUARDRAILS_LINEAR_MODEL=   | path to a model file fitted by the trainer    |
 
 =linear= adds =Rails::Linear=, a linear classifier over hashed n-grams, and the
-gem ships no weights: fit them with =ruby script/train_linear.rb --emit
+gem includes no weights: fit them with =ruby script/train_linear.rb --emit
 model.json= against your own corpus. Naming the file is not enough on its own,
 because the rail is off unless =GUARDRAILS_RAILS= asks for =linear=; asked for
-with no model, it reports itself unchecked rather than passing. A path that
-cannot be read is reported the same way, with the reason attached.
+with no model, it reports itself unchecked rather than passing. An unreadable
+path is reported the same way, with the reason attached.
 
 ** What an answer may link to
 
@@ -133,12 +132,12 @@ Subdomains of a listed host are included.
 | =GUARDRAILS_JUDGE_MODEL=    | instruct model for policy and grounding rails   |
 | =GUARDRAILS_REASONING=      | =1= asks a classifier for a written rationale   |
 
-An unknown =GUARDRAILS_PROVIDER= raises rather than falling back, because an
+Vangrail raises on an unknown =GUARDRAILS_PROVIDER= instead of falling back; an
 operator who named an endpoint deserves to see it fail.
 
 ** Describing a shared gateway
 
-No institution's endpoint ships in this gem. A deployment describes its own
+No institution's endpoint is bundled in this gem. A deployment describes its own
 without writing code:
 
 | Variable                          | Effect                                |
@@ -158,13 +157,13 @@ Credentials resolve most explicit first: the variable, then the file, then
 =pass=. An override replaces the configured source rather than being tried
 before it, so pointing a key file at nothing means there is no key. Whichever
 variable stores the credential, the same name with =_FILE= appended names a file
-holding it instead, so a deployment that already documents its own variable does
-not have to rename it.
+holding it instead, so a deployment that already documents its own variable
+keeps the existing name.
 
 ** Overriding a provider by its own name
 
-Every registered provider also reads two variables named after itself, its name
-upcased with anything but a letter or digit replaced by =_=:
+Every registered provider also reads two variables derived from its uppercased
+name (replacing non-alphanumeric characters with =_=):
 
 | Variable            | Effect                                     |
 |---------------------+--------------------------------------------|
@@ -172,9 +171,9 @@ upcased with anything but a letter or digit replaced by =_=:
 | =<NAME>_API_KEY=    | the credential to use for them             |
 
 So the provider registered as =llmlite= reads =LLMLITE_API_BASE= and
-=LLMLITE_API_KEY=, and one registered as =my-hub= reads =MY_HUB_API_BASE=. These
-cannot be listed exhaustively here, because the names come from whatever a
-deployment registered. They apply to one provider; =GUARDRAILS_API_BASE= above
+=LLMLITE_API_KEY=, and one registered as =my-hub= reads =MY_HUB_API_BASE=. The
+full set of names depends on whatever a deployment registered, so no static list
+covers every case. They apply to one provider; =GUARDRAILS_API_BASE= above
 describes an endpoint nobody registered at all.
 
 ** The local proxy
@@ -187,8 +186,8 @@ describes an endpoint nobody registered at all.
 | =GROK_LLMLITE_MODEL= | the same, read where =LLMLITE_MODEL= is unset |
 | =LLMLITE_API_KEY=   | credential; none compiled in              |
 
-Availability is decided by a TCP connect, not a request: a proxy that is not
-running is the ordinary case, and finding that out has to cost microseconds.
+Availability uses a plain TCP connect instead of an HTTP request: a proxy that
+is down is the ordinary case, and finding that out has to cost microseconds.
 
 ** Running something else entirely
 

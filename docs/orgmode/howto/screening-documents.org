@@ -1,8 +1,8 @@
-#+TITLE: Screen Retrieved Documents
+#+TITLE: Screen retrieved documents
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Screen Retrieved Documents
+* Screen retrieved documents
 
 Run the documents a retrieval step just fetched through the context rails
 before any of them reaches a prompt.
@@ -37,8 +37,8 @@ problem.
 
 ** Tell the reader a page went missing
 
-Do not drop a source silently. A missing citation looks like a retrieval bug,
-and the reader has no way to tell the difference.
+Always report when a source is dropped. A missing citation looks like a
+retrieval bug, and the reader has no way to tell the difference.
 
 #+begin_src ruby
 if screening.rejected?
@@ -61,18 +61,17 @@ messages = Vangrail::Spotlight.messages(
 answer = chat.ask(messages)
 #+end_src
 
-One call, because the parts are easy to put together wrongly: marked passages
-with no hierarchy say where the text came from and not what to do when it
-argues with you, and a marking rule stated over unfenced passages describes a
-fence that is not there. Passages may be strings or the hashes retrieval
-returns; a title stays outside the fence so citation instructions can still
-refer to it.
+One call keeps the parts aligned: marked passages with no hierarchy say where
+the text came from and not what to do when it argues with you, and a marking
+rule stated over unfenced passages describes a fence that is not there. Passages
+may be strings or the hashes retrieval returns; a title stays outside the fence
+so citation instructions can still refer to it.
 
-The delimiter tag is random per request, because a fixed tag is one an attacker
-writes into a page to close the block early.
+That marked passage fence uses a random delimiter tag per request; an attacker
+could otherwise write a fixed tag into a page to close the block early.
 
-=HIERARCHY= and =apply_all= remain available for a prompt builder that assembles
-its own messages.
+A prompt builder assembling its own message blocks with custom fence tags can
+call =HIERARCHY= and =apply_all= directly.
 
 ** Check both the posture and the result
 
@@ -82,17 +81,17 @@ unless screening.certain?
 end
 #+end_src
 
-=certain?= false means some document was not checked. Everything still passed,
-and that is not the same as everything being clean.
+=certain?= false means some document was not checked. Everything passed, yet
+unchecked documents remain unverified.
 
 ** Cost
 
 The default context rail is deterministic and offline, so screening a set of
-six passages costs microseconds and cannot fail because an endpoint is down.
-That is why it is on by default.
+six passages costs microseconds and stays online even when remote endpoints are
+down. That is why it is on by default.
 
 ** See also
 
 - [[file:../tutorials/first-rails.org][The ten-minute tutorial]] screens a set
 - [[file:writing-a-rail.org][Write your own rail]]
-- [[file:../explanation/coverage.org][What this covers, and what it does not]]
+- [[file:../explanation/coverage.org][Scope and boundaries]]

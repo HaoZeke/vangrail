@@ -1,8 +1,8 @@
-#+TITLE: Write Your Own Rail
+#+TITLE: Write your own rail
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Write Your Own Rail
+* Write your own rail
 
 Write a check of your own and put it in the same ordered list as the built-in
 rails, so it runs on the same text, returns the same =Result=, and is reported
@@ -74,8 +74,8 @@ end
 
 ** Let the engine memoize you, or refuse to be memoized
 
-Implement =cache_key= to say what your decision depends on. Return nil when it
-depends on something the key cannot capture.
+Implement =cache_key= to say what your decision depends on. Return nil when the
+decision depends on state outside the key.
 
 #+begin_src ruby
 def cache_key(text, context)
@@ -83,13 +83,12 @@ def cache_key(text, context)
 end
 #+end_src
 
-A rail reading =:passages= should return nil, because a changed retrieval is a
+A rail reading =:passages= should return nil; a changed retrieval is a
 different question with the same text.
 
 ** Say when you did not decide
 
-A rail that cannot reach a decision must not look like one that cleared the
-text.
+An undecided rail must distinguish itself from one that cleared the text.
 
 #+begin_src ruby
 def decide(text, _context)
@@ -99,18 +98,18 @@ def decide(text, _context)
 end
 #+end_src
 
-=unchecked= allows the turn and sets =certain?= to false, which is what a
-status page needs to distinguish "checked and clean" from "not checked".
+=unchecked= allows the turn and sets =certain?= to false, giving a status page
+the signal it needs to distinguish "checked and clean" from "not checked".
 
 ** Raising is allowed
 
 A rail that raises a =Vangrail::Error= is handled by the engine according to
 its =on_error= setting: =:allow= keeps going and marks the pass uncertain,
 =:block= stops the turn. Either way the reason travels with the result, so
-raising is a reasonable thing to do when something is genuinely broken.
+raising is a reasonable thing to do when something is broken.
 
-Any other exception class propagates, because a =NoMethodError= in a rail is a
-bug rather than a policy decision.
+Any other exception class propagates; a =NoMethodError= in a rail is a bug
+rather than a policy decision.
 
 ** Put it in an engine
 

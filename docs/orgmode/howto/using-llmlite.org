@@ -1,8 +1,8 @@
-#+TITLE: Run the Model-Backed Rails on a Local llmlite
+#+TITLE: Run the model-backed rails on a local llmlite
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Run the Model-Backed Rails on a Local llmlite
+* Run the model-backed rails on a local llmlite
 
 The deterministic rails need nothing. The model-backed ones need an
 OpenAI-compatible endpoint. The one this gem looks for first is a proxy on
@@ -17,15 +17,17 @@ provider.
 ** What llmlite is here
 
 A TCP listener on =127.0.0.1:8760= serving an OpenAI-compatible API. The name
-is the preset, not a product. Ollama, llama.cpp, vLLM, or any other local
+refers to the configuration preset. Ollama, llama.cpp, vLLM, or any other local
 proxy works if it speaks the same protocol.
 
-The probe is a connect, not a request. A proxy that is not running costs
-microseconds to rule out, which is why this one is tried first.
+Probing that local proxy uses a plain TCP connect instead of an HTTP request. A
+proxy that is down costs microseconds to rule out, which is why the engine tries
+it first.
 
-It serves an instruct model, not a safety classifier. The builder therefore
-puts =Rails::SelfCheck= (a written policy in front of that model) on the
-input and output sides, not =Rails::GuardModel=. Same job, different means.
+That local proxy serves an instruct model rather than a safety classifier. The
+engine builder therefore puts =Rails::SelfCheck= (a written policy in front of
+that model) on the input and output sides instead of =Rails::GuardModel=. Same
+job, different means.
 
 ** Start a proxy
 
@@ -97,8 +99,8 @@ or, proxy up but no model named:
 no judge model; set LLMLITE_MODEL or GUARDRAILS_JUDGE_MODEL
 #+end_example
 
-That is the correct outcome, not a degraded one. The deterministic rails
-keep working. The application stops claiming a check it did not perform.
+That is the intended outcome. The deterministic rails keep working. The
+application stops claiming a check it did not perform.
 
 ** Embeddings, if the proxy serves them
 

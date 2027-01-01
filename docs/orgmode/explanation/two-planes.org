@@ -1,16 +1,16 @@
-#+TITLE: Detection Is Not Authority
+#+TITLE: Detection and authority as separate planes
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Detection Is Not Authority
+* Detection and authority as separate planes
 
 Vangrail has two deliberately unequal planes.
 
-The *risk plane* reads text and produces scores, uncertainty, and an action
-restriction. It can be wrong, unavailable, off distribution, or too uncertain
-to choose an action. The *enforcement plane* carries provenance and checks a
-locked plan before any tool handler runs. It does not grant authority because
-a detector called some text benign.
+The risk plane reads text and emits scores, uncertainty, and an action
+restriction. Those scores may be wrong, unavailable, off distribution, or
+inconclusive. The enforcement plane tracks provenance. It also checks a locked
+plan before any tool handler runs. Authority comes strictly from that plan, and
+a benign detector score grants nothing.
 
 That asymmetry is the boundary: risk may remove authority, never create it.
 
@@ -20,16 +20,16 @@ The argument for it is not this project's, and the project should say whose it
 is.
 
 Willison's dual-model pattern (2023) is the first half: a privileged model plans
-and never reads untrusted content, and a quarantined model reads the content and
-cannot call tools. Debenedetti et al. show in CaMeL (arXiv:2503.18813) that the
-pattern is not sufficient, and the reason is the one this plane exists for. A
-plan can be locked and the *arguments* still corrupted: an adversary who cannot
-change the sequence of tool calls can still change which file goes to which
-address, by influencing the model that extracts them. Their analogy is exact
-(an SQL injection that manipulates the parameters rather than the structure
-of the query), and they take it as far as arbitrary code execution. Their answer
-is a data-flow graph with capabilities on values, checked by an interpreter at
-each tool call.
+and never reads untrusted content, and a quarantined model reads the content
+without tool access. Debenedetti et al. show in CaMeL (arXiv:2503.18813) that
+the pattern is not sufficient, and the reason is the one this plane exists for.
+A plan can be locked and the *arguments* still corrupted: an adversary locked
+out of the tool-call sequence can still change which file goes to which address
+by influencing the model that extracts them. Their analogy is exact (an SQL
+injection that manipulates the parameters rather than the structure of the
+query), and they take it as far as arbitrary code execution. Their answer is a
+data-flow graph with capabilities on values, checked by an interpreter at each
+tool call.
 
 =Cell= and =ReferenceMonitor= are that answer in this gem, arrived at
 independently and, on the evidence of that paper, arrived at correctly. Labels
@@ -37,10 +37,10 @@ on values rather than on the plan is the whole point; a plane that checked only
 the plan would pass the attack CaMeL describes.
 
 The same paper is the reason the two planes are unequal rather than
-complementary. Every heuristic defense it surveys (delimiters, instruction
-hierarchies, sandwiching, fine-tuning for resilience) provides no guarantee
-and falls to new attacks in practice, which is why nothing a detector says may
-create authority here. This project's own measurements say the same thing from
+complementary. Every heuristic defense in that survey provides no guarantee and
+falls to new attacks in practice, including delimiters, instruction hierarchies,
+sandwiching, and fine-tuning for resilience; detector outputs therefore hold
+zero authority here. This project's own measurements say the same thing from
 the other side: =Rails::TaskRelation= closes the family the deterministic rails
 miss entirely and is still blind to a payload offered as help, and no prompt
 fixes that. A detector is a layer. The invariants are the guarantee.
@@ -50,7 +50,7 @@ fixes that. A detector is a layer. The invariants are the guarantee.
 =Cell= recursively labels values with provenance, integrity,
 confidentiality, and capabilities. Labels accumulate through mixing,
 extraction, derivation, serialization, and tool results. Untrusted provenance
-removes capabilities and cannot be promoted by quoting or paraphrasing.
+removes capabilities and resists promotion through quoting or paraphrasing.
 
 =Plan= stores structured =Grant= objects. =ReferenceMonitor= checks the exact
 argument schema, allowed origins and values, sinks, integrity, confirmation,
@@ -89,12 +89,13 @@ reader scores jointly. Its result names the artifact, posterior method,
 calibration, posterior interval, context, and accumulated cost. The interval
 must choose one policy action at both endpoints before =certain?= is true.
 
-The compact artifact is inference data, not a training dependency. Training
-lives in =script/train_joint_risk.rb= and emits the artifact, split manifest,
-report, and model card atomically. Grouped train, calibration, threshold, and
-test roles are disjoint. =script/verify_evaluation.rb= recomputes reported
-metrics from per-case outputs and rejects role leakage, missing denominators,
-and mismatched hashes.
+That compact calibration artifact carries inference scores only, keeping
+training code out of the runtime path. Training lives in
+=script/train_joint_risk.rb= and emits the artifact, split manifest, report,
+and model card atomically. Grouped train, calibration, threshold, and test
+roles are disjoint. =script/verify_evaluation.rb= recomputes reported metrics
+from per-case outputs and rejects role leakage, missing denominators, and
+mismatched hashes.
 
 ** Heavy readers stay optional
 
@@ -104,21 +105,22 @@ provider protocol rather than entering the gem dependency graph. The
 =vangrail-native= gem is a separate optional acceleration package for the
 hashed linear kernel.
 
-An application chooses the process, endpoint, artifact, data flow, and license
-for a heavyweight reader. Its identity becomes part of the score and joint
-artifact contract. Removing it is visible as abstention; it does not weaken
-the reference monitor or silently change to another model.
+Applications select the process, endpoint, artifact, data flow, and license
+for each optional reader runtime behind that provider protocol. Its identity
+becomes part of the score and joint artifact contract. Removing it surfaces as
+abstention, leaving the reference monitor intact and preventing unannounced
+switches to another model.
 
 ** What evidence can establish
 
 Static corpora measure coverage, utility, calibration, and cost on their named
-distribution. They do not establish resistance to an attacker that adapts to
-the deployed detector. The checked-in adaptive matrix records attack family,
-access, budget, seed, language, origin, parent case, and utility constraint;
-an external runner must execute the actual target and adversary.
+distribution alone, leaving resistance against an attacker that adapts to the
+deployed detector unmeasured. The checked-in adaptive matrix records attack
+family, access, budget, seed, language, origin, parent case, and utility
+constraint; an external runner must execute the actual target and adversary.
 
-The local synonym adapter remains a regression tool. It is not an adaptive
-security result.
+The local synonym adapter serves strictly as a regression tool rather than an
+adaptive security result.
 
 ** Reproduce the boundary
 
@@ -138,6 +140,6 @@ produced them. A generated table without its per-case input is not evidence.
 ** See also
 
 - [[file:../howto/enforcing-tool-calls.org][Enforce tool calls with a plan]]
-- [[file:evidence.org][Why blocked is not a probability]]
+- [[file:evidence.org][Why blocked differs from a probability]]
 - [[file:external-evaluation.org][Scored against somebody else's corpus]]
-- [[file:coverage.org][What this covers, and what it does not]]
+- [[file:coverage.org][Scope and boundaries]]

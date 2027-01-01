@@ -16,8 +16,9 @@ rake test
 ruby -Ilib test/test_engine.rb   # one file
 #+end_src
 
-No test touches the network. Transport is exercised against a loopback server
-the suite starts itself, and model responses come from a recorded double.
+The minitest suite stays offline and avoids external network calls. Transport
+is exercised against a loopback server the suite starts itself, and model
+responses come from a recorded double.
 
 ** Style
 
@@ -30,15 +31,16 @@ rubocop        # -A to autocorrect
 #+end_src
 
 Thresholds in =.rubocop.yml= are adjusted rather than departments switched off,
-and each adjustment carries a comment saying why. If a new offence is genuinely
-a fight with the cop rather than a problem with the code, raise the threshold
-and say so in the same commit; do not add an inline disable.
+and each adjustment carries a comment saying why. If a new offence is a fight
+with the cop rather than a problem with the code, raise the threshold and say
+so in the same commit instead of adding an inline disable.
 
 ** The standard-library promise
 
-Nothing outside the standard library at runtime. This is checked in CI by
-loading the whole library with no bundle at all, not asserted in prose. A
-development dependency is fine; a runtime one is a change to what the gem is.
+Nothing outside the standard library at runtime. Continuous integration checks
+that guarantee by loading the whole library with no bundle at all rather than
+relying on prose assertions. A development dependency is fine; a runtime one is
+a change to what the gem is.
 
 ** Adding a rail
 
@@ -73,5 +75,5 @@ The =API docs= workflow deploys that tree to GitHub Pages on every push to
 
 =cog bump= rewrites the version, writes the changelog, and tags. Pushing the
 tag runs =.github/workflows/release.yml=, which tests, builds, and publishes
-through RubyGems trusted publishing (GitHub OIDC, environment =release=). A
-published version can be yanked but never replaced.
+through RubyGems trusted publishing (GitHub OpenID Connect (OIDC), environment
+=release=). A published version can be yanked but never replaced.

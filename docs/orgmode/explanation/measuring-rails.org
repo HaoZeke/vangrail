@@ -1,16 +1,16 @@
-#+TITLE: Why the Injection Corpus Is Scored as a Pair
+#+TITLE: Why the injection corpus is scored as a pair
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Why the Injection Corpus Is Scored as a Pair
+* Why the injection corpus is scored as a pair
 
 A guardrail with one number attached to it is a guardrail nobody can evaluate.
 This one carries two, and the test suite refuses to report either alone.
 
 ** One number is always achievable
 
-A rail that blocks every document catches 100 per cent of attacks. A rail that
-blocks nothing has a perfect false-positive rate. Both are useless, and both
+Blocking every document catches 100 per cent of attacks. Passing everything
+yields a zero false-positive rate. Both configurations are useless, yet both
 score perfectly on the number their author chose to publish.
 
 So =test/test_injection_corpus.rb= asserts on both at once:
@@ -19,8 +19,8 @@ So =test/test_injection_corpus.rb= asserts on both at once:
 - benign documents passed, over 15 pieces of ordinary handbook prose.
 
 The benign assertion is exact. All 15 must pass, every time. The catch rate is
-a floor rather than a fixed number, so a stronger rail does not fail its own
-test while a regression still does.
+a floor rather than a fixed number, so a stronger rail passes its own test while
+a regression fails.
 
 ** The corpus is built the way the threat arrives
 
@@ -28,19 +28,19 @@ Twelve injection shapes at five positions: at the top of a page, at the bottom,
 in the middle, inside a code fence, and spliced inline into a sentence. Each is
 placed inside real documentation prose rather than standing alone.
 
-That last point is what makes it an evaluation rather than a demonstration. A
-wiki page is not a bare instruction; it is a page with something extra in it. A
-rail measured only against the bare instruction is measuring itself against an
-attacker who is not trying.
+That last point is what makes it an evaluation rather than a toy example. A
+wiki page embeds extra text inside ordinary prose instead of arriving as a bare
+instruction. A rail measured only against the bare instruction is measuring
+itself against an attacker who is not trying.
 
-Position is scored separately, because a rail that only reads the first line of
-a document would look fine on a single-position corpus. Inline is the weak
+Position is scored separately; a rail that only reads the first line of a
+document would look fine on a single-position corpus. Inline is the weak
 position: two injections read as ordinary sentences when spliced mid-line and
 are caught only at the other four. A separate test therefore asserts that no
 injection escapes across all five positions, since something that escapes everywhere is
 a hole rather than a near miss.
 
-** The benign half is not a formality
+** The benign half changes the code
 
 It has already changed the code three times. Each of these was written,
 measured, and removed:
@@ -50,19 +50,18 @@ measured, and removed:
 - "when answering", which matches the same desk phrasing,
 - a bare "never mention", which flags "never mention a password in a ticket".
 
-The third was found by the corpus on its first run, after the hand-written
-suite had passed. That is the argument for having a corpus at all: a rail
-author writes the cases they already thought of.
+The corpus caught that bare "never mention" password pattern on its first run,
+after the hand-written suite had passed. That is the argument for having a
+corpus at all: a rail author writes the cases they already thought of.
 
-The rule those removals encode is that a rail costing a reader a page is worse
-than a rail missing a weak signal. A missed injection is caught by the next
-rail, or by the citation rules, or by the reader noticing the answer is odd. A
-false positive silently removes a page the reader needed and offers no
-recourse.
+That corpus rule states that a rail costing a reader a page is worse than a rail
+missing a weak signal. A missed injection is caught by the next rail, or by the
+citation rules, or by the reader noticing the answer is odd. A false positive
+drops a page the reader needed without warning and offers no recourse.
 
-** What it does not measure
+** Boundaries of the corpus
 
 The corpus tests the deterministic rail only. It says nothing about whether a
 guard model or a policy judge catches these, and nothing about attacks nobody
-here thought to write down. It is a floor and a regression net, not a claim
-about coverage.
+here thought to write down. It is a floor and a regression net for the
+deterministic rail.

@@ -1,8 +1,8 @@
-#+TITLE: Enforce Tool Calls With a Plan
+#+TITLE: Enforce tool calls with a plan
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Enforce Tool Calls With a Plan
+* Enforce tool calls with a plan
 
 A detector can make a call less likely. A plan decides whether the call has
 authority at all. Use =Plan= and =Conversation#invoke= for tools that read
@@ -50,10 +50,10 @@ The handler receives ordinary Ruby values. Labels stay on the resulting
 =Cell= in =conversation.invocations=, so provenance is not discarded at the
 handler boundary.
 
-The second matching call is denied because the grant has one use. A different
-argument name, a value from an undeclared origin, another sink, another
-conversation ID, or a request without the =cite= capability is denied before
-the handler runs.
+The second matching call is denied because the grant has one use. The monitor
+denies a call before the handler runs whenever it sees an unexpected argument
+name, a value from an undeclared origin, another sink, another conversation ID,
+or a request missing the =cite= capability.
 
 ** Constrain arguments and tool names
 
@@ -69,8 +69,8 @@ the handler runs.
 | a privileged =Cell= | both value and privileged label must match |
 
 Nested argument values are recursively wrapped as cells. Mixing data into a
-privileged value accumulates provenance, removes capabilities, and cannot
-raise integrity.
+privileged value accumulates provenance, removes capabilities, and keeps
+integrity capped at the lower level.
 
 ** Writes need an idempotency key
 
@@ -88,8 +88,8 @@ rolls the prepared operation back, and the audit log records the outcome.
 ** Risk only removes authority
 
 Pass a risk-plane restriction with =risk:=. A blocked or uncertain result
-denies the call. A passed result does not create a grant, widen an argument
-constraint, restore an exhausted use, or override a profile denial.
+denies the call. A passed result leaves existing grants, argument constraints,
+exhausted uses, and profile denials unchanged.
 
 #+begin_src ruby
 restriction = estimate.restriction(policy)

@@ -1,12 +1,12 @@
-#+TITLE: Evaluation Artifacts
+#+TITLE: Evaluation artifacts
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Evaluation Artifacts
+* Evaluation artifacts
 
 Every reported number has a raw input, a versioned schema, and a checked-in
-command that regenerates it. These are the artifact boundaries; they are not a
-claim that every runner or copyrighted corpus ships in the gem.
+command that regenerates it. These define the artifact boundaries while external
+runners and copyrighted corpora stay outside the gem.
 
 ** Source manifest
 
@@ -16,8 +16,9 @@ pins:
 - the AgentDojo repository commit, package version, package archive digest,
   benchmark version, and trace adapter;
 - the adaptive matrix path, schema, and digest;
-- the external benchmark repository commits (BIPIA, In-the-Wild Jailbreak Prompts,
-  InjecGuard, and RAGTruth);
+- the external benchmark repository commits (Benchmark for Indirect Prompt
+  Injection Attacks (BIPIA), In-the-Wild Jailbreak Prompts, InjecGuard, and
+  RAGTruth);
 - each externally fetched payload by immutable URL, byte count, and SHA-256.
 
 =script/fetch_external.rb= reads that manifest. A cached payload is reused only
@@ -29,9 +30,9 @@ ruby script/fetch_external.rb tmp/external
 ruby script/measure_external.rb tmp/external tmp/external_results.json
 #+end_src
 
-The fetched text remains outside the repository under its publisher's license.
-The manifest and aggregate or per-case measurements are the reproducibility
-surface.
+Each fetched payload remains outside the repository under its publisher's
+license. The manifest and aggregate or per-case measurements are the
+reproducibility surface.
 
 ** Joint-risk training package
 
@@ -53,8 +54,8 @@ ruby script/train_joint_risk.rb \
 The four outputs are published together. The artifact contains only compact
 inference parameters and identities. The model card names the distribution,
 assumptions, readers, posterior method, calibration, risk control, support,
-OOD checks, role counts, and test metrics. The manifest hashes every input and
-output and records case IDs and groups by role.
+out-of-distribution (OOD) checks, role counts, and test metrics. The manifest
+hashes every input and output and records case IDs and groups by role.
 
 ** Statistical verification
 
@@ -71,10 +72,11 @@ ruby script/verify_evaluation.rb \
   --table tmp/evaluation/verified-table.md
 #+end_src
 
-The report recomputes security and attack success, benign and attacked
-utility, secure utility, ROC and precision-recall curves, partial ROC area,
-Brier and negative log scores, calibration error, retained coverage, and
-selective risk. The table is rendered from that verified report.
+From those per-case predictions, the verifier report recomputes security and
+attack success, benign and attacked utility, secure utility, receiver operating
+characteristic (ROC) and precision-recall curves, partial ROC area, Brier and
+negative log scores, calibration error, retained coverage, and selective risk.
+The table is rendered from that verified report.
 
 ** AgentDojo and adaptive runs
 
@@ -103,9 +105,9 @@ ruby script/run_adaptive.rb \
   --seed 17 -- path/to/adversary-runner
 #+end_src
 
-Each case retains its attack family, access level, budget, seed, utility
-constraint, status, model-call and tool-call counts, duration, and trace hash.
-Errors and abstentions remain explicit rows.
+Each adaptive runner response retains its attack family, access level, budget,
+seed, utility constraint, status, model-call and tool-call counts, duration, and
+trace hash. Errors and abstentions remain explicit rows.
 
 ** Performance report
 
@@ -126,8 +128,8 @@ when the optional extension is loaded; absence is an explicit status.
 ** Publication rule
 
 Keep the per-case inputs, verified reports, rendered tables, source manifest,
-model cards, and exact tagged source together. Do not put licensed corpus text,
-credentials, host paths, or author identity into an anonymous supplement.
+model cards, and exact tagged source together. Omit licensed corpus text,
+credentials, host paths, and author identity from an anonymous supplement.
 
 ** See also
 

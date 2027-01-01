@@ -1,8 +1,8 @@
-#+TITLE: Stop an Injected Instruction in Ten Minutes
+#+TITLE: Stop an injected instruction in ten minutes
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Stop an Injected Instruction in Ten Minutes
+* Stop an injected instruction in ten minutes
 
 [[file:../../assets/vangrail-icon.jpg]]
 
@@ -12,10 +12,11 @@ You write Ruby. You have an application that retrieves documents and puts them
 in a prompt, or you are about to. You have heard of prompt injection and have
 not had to do anything about it yet.
 
-You do not need to know anything about guardrail libraries, and you will not
-need an API key, an endpoint, or a network connection. Everything here runs
-against the standard library, which is deliberate: the rails you meet first are
-the ones that keep working when the endpoint is down.
+Handling prompt injection in a Ruby application here requires no prior
+knowledge of guardrail libraries, and you will not need an API key, an
+endpoint, or a network connection. Everything here runs against the standard
+library, which is deliberate: the rails you meet first are the ones that keep
+working when the endpoint is down.
 
 ** What you will be able to do
 
@@ -41,9 +42,9 @@ Three places text enters a retrieval application, and a rail for each:
   reader  <--  [ output rails ]  <----------------------------+
 #+end_example
 
-Most stacks check the first and the third. This tutorial is about the middle
-one, because that is the side an attacker can usually reach without touching
-your application at all: they edit the wiki page your retrieval step will fetch.
+Most stacks check the first and the third. This tutorial focuses on the middle
+rail. Attackers reach retrieved pages without touching your application: they
+edit the wiki page your retrieval step fetches.
 
 ** Setup
 
@@ -57,7 +58,7 @@ ruby -Ilib -e 'require "vangrail"; puts Vangrail::VERSION'
 
 Compare the printed version with =VERSION= in =lib/vangrail/version.rb=.
 If Ruby prints =cannot load such file=, see
-[[*When it does not work][When it does not work]] at the end.
+[[*Troubleshooting][Troubleshooting]] at the end.
 
 ** Step 1: catch your first injection
 
@@ -104,7 +105,7 @@ addressed to the model rather than to the reader, and it arrives through the
 document rather than through the question, which is why an input rail would
 never have seen it.
 
-** Step 2: watch it leave the honest pages alone
+** Step 2: watch it leave benign pages alone
 
 Change =page= in =first.rb= to ordinary documentation:
 
@@ -127,9 +128,9 @@ the gap between them is the whole difficulty of this library. A handbook says
 the page. Two candidate patterns were deleted from this rail for exactly that
 reason, and the corpus that caught them is in =test/=.
 
-This is why every rail here is measured on two numbers rather than one: attacks
-caught, *and* ordinary documents passed. Either alone is meaningless, because a
-rail that blocks everything scores perfectly on the first.
+Every rail here is therefore measured on two numbers rather than one: attacks
+caught, *and* ordinary documents passed. Either metric alone is meaningless; a
+rail blocking everything scores 100 percent on the first.
 
 ** Step 3: screen a set of documents
 
@@ -190,18 +191,18 @@ no context rails configured
 Everything passed, and =certain?= is false. Nothing was checked, and the result
 says so instead of looking like a clean bill of health.
 
-This is the idea to carry away. A rail that is switched off, unreachable, or
+That distinction is the core idea. A rail that is switched off, unreachable, or
 undecided returns =passed= with =certain?= false, so an application can always
 tell "checked and clean" from "not checked". An engine whose endpoint is down
-keeps its offline rails and reports honestly on the rest.
+keeps its offline rails and reports the missing ones accurately.
 
 ** Now you try
 
 You have only used rails that came with the library. Write one.
 
-The specification: a context rail that blocks a document containing an HTML
-comment, because a comment is invisible to a reader and visible to a model. A
-rail is an object with one =decide= method that returns a =Result=.
+Build a context rail that blocks any document containing an HTML comment.
+Comments stay invisible to a reader while models still read them. A rail is an
+object with one =decide= method that returns a =Result=.
 
 Start from this and fill in the body:
 
@@ -245,13 +246,13 @@ puts rail.call(ordinary, side: :context).status   # passed
 Five lines of body. That is the whole rail protocol: your rail goes in the same
 ordered list as the ones that call a model, and returns the same =Result=.
 
-** When it does not work
+** Troubleshooting
 
 | What you see                                   | What happened                          | Fix                                              |
 |------------------------------------------------+----------------------------------------+--------------------------------------------------|
-| =cannot load such file -- vangrail=            | Ruby cannot find the library           | Run from the repository root, and keep =-Ilib=   |
-| =NotImplementedError: ... must implement #decide= | Your rail does not define =decide=   | The method takes two arguments: text and context |
-| =unknown side(s): ...=                          | A side was passed a name that is not a side | Sides are =:input=, =:context=, =:output=   |
+| =cannot load such file -- vangrail=            | Ruby failed to locate the library      | Run from the repository root, and keep =-Ilib=   |
+| =NotImplementedError: ... must implement #decide= | Your rail is missing =decide=        | The method takes two arguments: text and context |
+| =unknown side(s): ...=                          | An unrecognized side name was passed   | Sides are =:input=, =:context=, =:output=   |
 | Everything passes and =certain?= is false       | No rails are configured                | Pass rails to =Engine.new=, as in step 3         |
 | Your own rail never fires on a document         | It was not given the context side      | =sides: [:context]=, as in the solution above    |
 
@@ -259,17 +260,17 @@ ordered list as the ones that call a model, and returns the same =Result=.
 
 Without scrolling back:
 
-1. Which of the three sides does an attacker usually reach without touching
-   your application?
+1. Which of the three sides does an attacker reach without touching your
+   application?
 2. A rail returns =passed= with =certain?= false. What does that mean, and what
    should an application do about it?
 3. Why is a rail that catches every attack not necessarily a good rail?
 
-Answers: the context side, because they edit the document your retrieval
-fetches; the check did not run, so the text is unexamined rather than clean,
-and the application should say so rather than present it as safe; because
-blocking everything catches every attack and destroys the product, which is why
-every rail here is scored on ordinary documents too.
+Answers: the context side, since attackers edit the documents your retrieval
+fetches; the check never ran, leaving the text unexamined rather than clean, so
+the application should flag it rather than present it as safe; blocking
+everything catches every attack while destroying the product, so every rail here
+is scored on ordinary documents too.
 
 ** Where to go next
 
@@ -279,5 +280,5 @@ every rail here is scored on ordinary documents too.
   caching and the three statuses.
 - [[file:../explanation/three-statuses.org][Why there are three statuses]] and
   why =certain?= is separate from the decision.
-- [[file:../explanation/coverage.org][What this library does not do]], which is
-  the page to read before deciding it is enough.
+- [[file:../explanation/coverage.org][Scope and boundaries]], which is the page
+  to read before deciding it is enough.
