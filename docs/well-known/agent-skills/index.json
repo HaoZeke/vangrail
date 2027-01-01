@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "vangrail",
+      "type": "skill-md",
+      "description": "Reference guide for vangrail, a Ruby library for testing input rules, validating retrieved documents, and handling structured guard results inside applications.",
+      "url": "https://haozeke.github.io/vangrail/.well-known/agent-skills/vangrail/SKILL.md",
+      "digest": "sha256:d58f792471482a9bc8dc5c65970fea94ff7b47fd25ddac141a7b3c6b4e480e5e"
+    }
+  ]
+}
